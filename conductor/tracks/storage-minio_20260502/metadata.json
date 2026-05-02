@@ -1,0 +1,19 @@
+{
+  "id": "storage-minio_20260502",
+  "title": "MinIO StorageProvider",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "scaffold",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 17,
+    "completed": 0
+  },
+  "commits": []
+}
