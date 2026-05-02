@@ -1,0 +1,22 @@
+{
+  "id": "docker-sandbox_20260502",
+  "title": "Docker SandboxProvider",
+  "type": "feature",
+  "status": "closed",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 3,
+  "current_task": "complete",
+  "phases": {
+    "total": 3,
+    "completed": 3
+  },
+  "tasks": {
+    "total": 16,
+    "completed": 16
+  },
+  "commits": [
+    "015fb53: docs(adapter/docker): scaffold docker-sandbox track spec and plan (docker-sandbox_20260502)",
+    "1124fbb: feat(adapter/docker): docker-backed SandboxProvider with TTL watchdog (docker-sandbox_20260502)"
+  ]
+}
