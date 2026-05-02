@@ -1,0 +1,87 @@
+{
+  "status": "complete",
+  "project_type": "greenfield",
+  "current_section": "styleguides",
+  "current_question": 2,
+  "completed_sections": ["product", "guidelines", "tech_stack", "workflow", "styleguides"],
+  "answers": {
+    "product": {
+      "name": "orcs",
+      "repo_name": "orcs-hub",
+      "description": "Missions in. Receipts out. — an open-source orchestration system for delegating, supervising, and auditing AI agent work.",
+      "problem": "Humans struggle to safely delegate work to AI agents — current tools force a tradeoff between micromanaging prompts/chats and losing visibility, control, and auditability over what agents actually do.",
+      "target_users": "Engineering teams as the v0.1 ICP (supervising coding agents across GitHub issues, PRs, sandboxes), expanding to broader knowledge-work teams (research, growth, support, ops, finance) as the platform matures.",
+      "goals": [
+        "Maximize human leverage per unit of trust — let humans direct AI agents toward goals/missions at maximum capacity without micromanaging prompts, chats, or steps; minimize supervision cost while preserving evidence and rollback.",
+        "Be the 'PR for agentic work' — every mission produces a reviewable receipt (plan + actions + artifacts + costs + approvals).",
+        "Be protocol-native — MCP for tools, A2A for agent interop, OpenTelemetry for traces; one codebase runs locally (OSS, npx @orcs-to/orcs summon) and powers hosted SaaS without rewrite."
+      ]
+    },
+    "guidelines": {
+      "voice": "Concise and direct — terse, infrastructure-native, declarative; no marketing fluff.",
+      "principles": [
+        "Mission is the atomic primitive — not chat, not agent, not workflow.",
+        "Reversible by default — every action runs in a sandbox; nothing touches production without an explicit checkpoint and approval.",
+        "Show only what must be decided — hide the trace, surface the decision; UI is air-traffic-control, not a chat log.",
+        "Protocol-native, vendor-agnostic — MCP for tools, A2A for agents, OTel for traces; agents/runtimes are adapters, never foundations.",
+        "One codebase, two deployments — OSS and Cloud differ only by adapter implementations behind sacred interfaces (RunEngine, SandboxProvider, AgentAdapter, AuthProvider, StorageProvider, BillingProvider, TelemetryProvider, ToolProvider).",
+        "Security is the product, not a feature — OWASP LLM/Agent risks (prompt injection, tool abuse, excessive agency, memory poisoning) are first-class from v0.",
+        "Minimalist surface, engineered core — small UI vocabulary (Mission, Orc, Clan, Skill, Tool, Sandbox, Checkpoint, Receipt); no node canvas, no marketplace, no AI-company simulator in v0."
+      ],
+      "additional_standards": [
+        "Vocabulary discipline — canonical primitives are Mission, Orc, Clan, Skill, Tool, Sandbox, Checkpoint, Receipt. Do not introduce synonyms (agent, task, team) in user-facing copy or APIs without justification. CLI verbs are playful but clear (summon, up, dispatch, assign)."
+      ]
+    },
+    "tech_stack": {
+      "languages": ["TypeScript"],
+      "runtime": "Node.js",
+      "frontend": { "framework": "Next.js 15", "ui": "React 19 + Tailwind + shadcn/ui" },
+      "backend": { "api": "Hono + Zod/OpenAPI", "workflow_engine": "Temporal (TypeScript SDK)" },
+      "database": {
+        "primary": "PostgreSQL",
+        "orm": "Drizzle",
+        "object_storage_oss": "MinIO (S3-compatible)",
+        "object_storage_cloud": "S3 / Cloudflare R2",
+        "cache_queue": "None in v0 — Temporal owns durability/queueing"
+      },
+      "infrastructure": {
+        "oss_deploy": "Docker Compose, single-host (npx @orcs-to/orcs summon --yes)",
+        "cloud_deploy": "Containerized (Fly.io / Render / ECS / K8s); managed Postgres + Temporal Cloud + S3/R2 + E2B sandboxes + Stripe + OTel collector",
+        "sandbox_oss": "Local Docker (DockerSandboxProvider)",
+        "sandbox_cloud": "E2B (E2BSandboxProvider); Firecracker/K8s runner later if needed",
+        "auth": "Better Auth (TS-native; multi-tenancy, SSO, plugins built-in)",
+        "auth_enterprise": "WorkOS adapter for SAML/OIDC/SCIM",
+        "billing": "Stripe (Cloud only; metering done internally via usage_events)",
+        "observability": "OpenTelemetry from day 1"
+      },
+      "monorepo": { "manager": "pnpm workspaces", "build": "Turborepo", "cli": "oclif or Commander (TBD)" },
+      "sacred_interfaces": [
+        "RunEngine", "SandboxProvider", "AgentAdapter", "ToolProvider",
+        "AuthProvider", "BillingProvider", "StorageProvider", "TelemetryProvider"
+      ],
+      "key_protocols": ["MCP", "A2A", "OpenTelemetry"]
+    },
+    "workflow": {
+      "tdd": "Moderate — tests required for packages/core, packages/policy, packages/db, and adapter contracts (London-school mocks); flexible for UI and exploratory code",
+      "commits": "Conventional Commits; Changesets for monorepo versioning",
+      "code_review": "Required for non-trivial changes; 24h sleep-on-it discipline for solo self-merge on critical paths",
+      "verification_checkpoints": "After each phase completion"
+    },
+    "styleguides": {
+      "languages": ["TypeScript"],
+      "tooling": "Biome (lint + format), Vitest (tests), strict TS with noUncheckedIndexedAccess + exactOptionalPropertyTypes"
+    }
+  },
+  "files_created": [
+    "conductor/setup_state.json",
+    "conductor/index.md",
+    "conductor/product.md",
+    "conductor/product-guidelines.md",
+    "conductor/tech-stack.md",
+    "conductor/workflow.md",
+    "conductor/tracks.md",
+    "conductor/code_styleguides/typescript.md"
+  ],
+  "started_at": "2026-05-02T00:00:00Z",
+  "last_updated": "2026-05-02T00:00:00Z"
+}

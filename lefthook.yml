@@ -1,0 +1,12 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{ts,tsx,js,jsx,json,jsonc}"
+      run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: 'grep -qE "^(feat|fix|chore|docs|refactor|test|build|ci|perf|style|revert)(\([a-z0-9/_-]+\))?!?: .+" {1} || (echo "Commit message must follow Conventional Commits: <type>(<scope>): <description>" && exit 1)'

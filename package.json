@@ -1,0 +1,33 @@
+{
+  "name": "orcs-hub",
+  "version": "0.0.0",
+  "private": true,
+  "description": "orcs — missions in, receipts out. Open-source orchestration system for delegating, supervising, and auditing AI agent work.",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "verify": "turbo run typecheck lint test",
+    "changeset": "changeset",
+    "changeset:status": "changeset status",
+    "release": "changeset publish",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "@changesets/cli": "2.27.11",
+    "lefthook": "1.10.10",
+    "turbo": "2.3.3",
+    "typescript": "5.7.3",
+    "vitest": "2.1.8"
+  }
+}
