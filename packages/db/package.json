@@ -15,7 +15,10 @@
     "./schema": {
       "types": "./dist/schema/index.d.ts",
       "import": "./dist/schema/index.js"
-    }
+    },
+    "./package.json": "./package.json",
+    "./drizzle/*": "./drizzle/*",
+    "./policies/*": "./src/policies/*"
   },
   "files": ["dist", "src", "drizzle", "src/policies"],
   "scripts": {
