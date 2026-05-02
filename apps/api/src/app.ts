@@ -2,6 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import type { AuthProvider, RunEngine } from "@orcs-to/core";
 import type { OrcsDb } from "@orcs-to/db";
 import { Scalar } from "@scalar/hono-api-reference";
+import { cors } from "hono/cors";
 import type { ApiDeps } from "./deps.js";
 import type { ApiVariables } from "./middleware/require-session.js";
 import { buildCheckpointRoutes } from "./routes/checkpoints.js";
@@ -23,16 +24,34 @@ import { type GithubWebhookDeps, buildGithubWebhookRoutes } from "./routes/webho
  * `githubWebhook` is optional — when provided, the GitHub webhook route
  * is mounted at `/webhooks/github`. When omitted, the path 404s. This
  * lets the apps/api process boot without GitHub credentials in dev.
+ *
+ * `webOrigin` configures the browser origin allowed by CORS. Defaults
+ * to `http://localhost:3000` so the bare `pnpm dev` flow Just Works.
+ * Production deploys override via the `WEB_ORIGIN` env var (read in
+ * `apps/api/src/index.ts`).
  */
 export type BuildAppInput = {
   readonly authProvider: AuthProvider;
   readonly db?: OrcsDb;
   readonly runEngine?: RunEngine;
   readonly githubWebhook?: GithubWebhookDeps;
+  readonly webOrigin?: string;
 };
 
 export const buildApp = (input: BuildAppInput): OpenAPIHono<{ Variables: ApiVariables }> => {
   const app = new OpenAPIHono<{ Variables: ApiVariables }>();
+
+  const allowedOrigin = input.webOrigin ?? "http://localhost:3000";
+  app.use(
+    "*",
+    cors({
+      origin: allowedOrigin,
+      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowHeaders: ["Authorization", "Content-Type"],
+      credentials: true,
+      maxAge: 600,
+    }),
+  );
 
   app.get("/health", (c) => c.json({ status: "ok" as const }));
   app.route("/me", buildMeRoutes(input.authProvider));

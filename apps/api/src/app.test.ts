@@ -71,6 +71,39 @@ describe("api", () => {
     expect(body.reason).toBe("invalid");
   });
 
+  it("OPTIONS /health responds with CORS preflight headers for the configured origin", async () => {
+    const app = buildApp({
+      authProvider: new NoopAuthProvider(),
+      webOrigin: "http://localhost:3000",
+    });
+    const res = await app.request("/health", {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://localhost:3000",
+        "access-control-request-method": "GET",
+        "access-control-request-headers": "authorization,content-type",
+      },
+    });
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-origin")).toBe("http://localhost:3000");
+    expect(res.headers.get("access-control-allow-credentials")).toBe("true");
+    const allowedHeaders = res.headers.get("access-control-allow-headers") ?? "";
+    expect(allowedHeaders.toLowerCase()).toContain("authorization");
+    expect(allowedHeaders.toLowerCase()).toContain("content-type");
+  });
+
+  it("GET /health includes the access-control-allow-origin header on the response", async () => {
+    const app = buildApp({
+      authProvider: new NoopAuthProvider(),
+      webOrigin: "http://localhost:3000",
+    });
+    const res = await app.request("/health", {
+      headers: { origin: "http://localhost:3000" },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe("http://localhost:3000");
+  });
+
   it("GET /me returns 200 with session payload when AuthProvider accepts the token", async () => {
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
     const fixed = new FixedSessionAuthProvider({
