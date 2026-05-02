@@ -2,18 +2,22 @@
   "id": "storage-minio_20260502",
   "title": "MinIO StorageProvider",
   "type": "feature",
-  "status": "active",
+  "status": "closed",
   "created": "2026-05-02T00:00:00Z",
   "updated": "2026-05-02T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "scaffold",
+  "current_phase": 3,
+  "current_task": "complete",
   "phases": {
     "total": 3,
-    "completed": 0
+    "completed": 3
   },
   "tasks": {
     "total": 17,
-    "completed": 0
+    "completed": 17
   },
-  "commits": []
+  "commits": [
+    "8754d35: docs(adapter/storage-minio): scaffold storage-minio track and package (storage-minio_20260502)",
+    "6107798: feat(adapter/storage-minio): MinIO/S3-backed StorageProvider (storage-minio_20260502)",
+    "ca50f56: test(adapter/storage-minio): contract suite + integration test against real MinIO (storage-minio_20260502)"
+  ]
 }
