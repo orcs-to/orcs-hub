@@ -1,1 +1,7 @@
-{ "extends": "./tsconfig.json", "compilerOptions": { "noEmit": false } }
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false
+  },
+  "exclude": ["src/**/*.test.ts", "src/test/**/*"]
+}
