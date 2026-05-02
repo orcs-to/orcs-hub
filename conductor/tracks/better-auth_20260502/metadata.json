@@ -1,0 +1,19 @@
+{
+  "id": "better-auth_20260502",
+  "title": "Better Auth Wiring (AuthProvider Implementation)",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-03T00:00:00Z",
+  "current_phase": 4,
+  "current_task": "complete",
+  "phases": {
+    "total": 4,
+    "completed": 4
+  },
+  "tasks": {
+    "total": 22,
+    "completed": 22
+  },
+  "commits": []
+}
