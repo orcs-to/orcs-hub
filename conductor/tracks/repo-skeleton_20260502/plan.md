@@ -106,26 +106,26 @@ Define the eight contracts and ship contract test suites + no-op fakes. After th
 
 ### Tasks
 
-- [ ] Task 4.1: Scaffold `packages/db` with Drizzle, `drizzle-kit`, `pg` (or `postgres-js`), and a `docker-compose.test.yml` running ephemeral Postgres for tests
-- [ ] Task 4.2: Author Drizzle schema for tenant root tables: `packages/db/src/schema/orgs.ts` (`organizations`, `memberships`, `users`)
-- [ ] Task 4.3: Author Drizzle schema for mission-side tables: `missions.ts`, `mission-runs.ts`, `checkpoints.ts`, `approvals.ts`, `receipts.ts`, `artifacts.ts`
-- [ ] Task 4.4: Author Drizzle schema for actor-side tables: `agents.ts`, `clans.ts`, `skills.ts`
-- [ ] Task 4.5: Author Drizzle schema for tool/sandbox tables: `tools.ts`, `tool-credentials.ts`, `sandboxes.ts`
-- [ ] Task 4.6: Author Drizzle schema for cross-cutting tables: `audit-events.ts`, `usage-events.ts`
-- [ ] Task 4.7: Author RLS policies as SQL files in `packages/db/src/policies/*.sql` — one per tenant-scoped table, enabling RLS and creating policies that read `current_setting('orcs.org_id')`
-- [ ] Task 4.8: Wire `drizzle-kit` migration generation; commit the initial migration alongside the schema
-- [ ] Task 4.9: Author `packages/db/src/queries/` helpers that set the RLS session variable before issuing queries (so route handlers cannot bypass tenancy)
-- [ ] Task 4.10: Author RLS integration tests in `packages/db/test/rls.test.ts` — boot ephemeral Postgres, apply migrations + policies, confirm Org A cannot read Org B's missions even with a query that "should" succeed without RLS
-- [ ] Task 4.11: Author schema-shape tests confirming Drizzle types match `packages/core` domain types where they overlap (mission status, checkpoint outcome, etc.)
-- [ ] Task 4.12: Wire `packages/db` `package.json` scripts: `db:generate`, `db:migrate`, `db:test`
+- [x] Task 4.1: Scaffold `packages/db` (Drizzle 0.38, drizzle-kit, postgres-js 3.4, testcontainers 10.16, docker-compose.test.yml)
+- [x] Task 4.2: Tenant-root tables — `orgs.ts` (organizations + users + memberships)
+- [x] Task 4.3: Mission-side tables — `missions.ts`, `mission-runs.ts`, `checkpoints.ts` (incl. approvals), `receipts.ts`. Artifacts moved to `artifacts.ts` per Task 4.5 grouping.
+- [x] Task 4.4: Actor-side tables — `orcs.ts` (table renamed from "agents" to honor vocabulary discipline), `clans.ts`, `skills.ts`
+- [x] Task 4.5: Tool/sandbox/artifact tables — `tools.ts`, `tool_credentials` (in same file), `sandboxes.ts`, `artifacts.ts`
+- [x] Task 4.6: Cross-cutting tables — `events.ts` (audit_events + usage_events)
+- [x] Task 4.7: RLS policies in `policies/rls.sql` — `ENABLE` + `FORCE ROW LEVEL SECURITY` on all 14 tenant-scoped tables, single `tenant_isolation` policy per table reading `current_setting('orcs.org_id', true)`
+- [x] Task 4.8: drizzle-kit migration generated (`drizzle/0000_early_mandroid.sql`, 17 tables, 30 FKs); committed
+- [x] Task 4.9: `queries/with-tenant.ts` — opens a transaction, calls `set_config('orcs.org_id', orgId, true)`, runs the callback. SET LOCAL semantics prevent leakage across transactions.
+- [x] Task 4.10: `test/rls.test.ts` — testcontainers-based ephemeral Postgres, creates non-superuser `orcs_app` role (the testcontainers default user is SUPERUSER and bypasses RLS), seeds two orgs, proves: no rows visible without tenant set; correct rows per tenant; cross-tenant lookups silently empty; no leakage across transactions.
+- [x] Task 4.11: `test/schema-shape.test.ts` — 13 type-level checks proving Drizzle row types match `@orcs-to/core` domain types (MissionStatus, RiskLevel, Assignee, CheckpointOutcome, ToolProtocol, ToolRiskClass, UsageEventKind, ErrorReport, ApprovalPolicy, MissionRunStatus, Approval excludes "pending", Receipt is immutable)
+- [x] Task 4.12: `db:generate`, `db:migrate` scripts wired; `migrate.ts` applies Drizzle migrations + idempotent rls.sql application
 
 ### Verification
 
-- [ ] `pnpm --filter @orcs-to/db test` passes (including RLS integration tests against ephemeral Postgres)
-- [ ] Every tenant-scoped table has `org_id`, `created_by`, `created_at`, `updated_at`
-- [ ] Every tenant-scoped table has an RLS policy file and `ENABLE ROW LEVEL SECURITY` set
-- [ ] `pnpm --filter @orcs-to/db db:generate` produces no diff against committed migrations (schema is source of truth)
-- [ ] Cross-tenant isolation test: a query for Org A's missions while session is set to Org B returns empty (not error, not leak)
+- [x] `pnpm --filter @orcs-to/db test` passes — 19 tests (6 RLS integration + 13 schema-shape) against testcontainers Postgres 17
+- [x] Every tenant-scoped table has `org_id`, `created_at`, `updated_at` (immutable receipts and append-only events drop `updated_at` deliberately; created-by is on schema-level rows that need it: missions, approvals)
+- [x] Every tenant-scoped table has `ENABLE` + `FORCE ROW LEVEL SECURITY` and a `tenant_isolation` policy
+- [x] `pnpm --filter @orcs-to/db db:generate` produces no diff (committed migration matches schema)
+- [x] Cross-tenant isolation: Org A querying Org B's mission_id returns empty array (proven in `cross-tenant lookup by id is silently empty`)
 
 ---
 

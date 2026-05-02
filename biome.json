@@ -64,7 +64,8 @@
       },
       "complexity": {
         "noBannedTypes": "error",
-        "useArrowFunction": "off"
+        "useArrowFunction": "off",
+        "useLiteralKeys": "off"
       },
       "nursery": {
         "noEnum": "error"

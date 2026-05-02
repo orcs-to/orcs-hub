@@ -1,0 +1,45 @@
+{
+  "name": "@orcs-to/db",
+  "version": "0.0.0",
+  "private": false,
+  "description": "orcs Postgres schema, migrations, and tenancy-aware query helpers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "import": "./dist/schema/index.js"
+    }
+  },
+  "files": ["dist", "src", "drizzle", "src/policies"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/migrate.ts"
+  },
+  "dependencies": {
+    "@orcs-to/core": "workspace:*",
+    "drizzle-orm": "0.38.3",
+    "postgres": "3.4.5"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "10.16.0",
+    "drizzle-kit": "0.30.1",
+    "testcontainers": "10.16.0",
+    "tsx": "4.19.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
