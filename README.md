@@ -23,6 +23,25 @@ pnpm install
 pnpm verify   # typecheck + lint + test
 ```
 
+### Run web against the api
+
+The web app defaults to a `MockApiClient` so it boots with no services.
+To run it against the real `apps/api` HTTP surface:
+
+```bash
+# 1. boot the api on :3001 (CORS allows http://localhost:3000 by default)
+pnpm --filter @orcs-to/api dev
+
+# 2. boot the web on :3000 with mocks turned off
+NEXT_PUBLIC_USE_MOCK_API=0 pnpm --filter @orcs-to/web dev
+
+# 3. open http://localhost:3000
+```
+
+The `FetchApiClient` reads its session token from `localStorage` under
+`orcs.sessionToken`. Until the browser auth track lands, set it from
+the devtools console: `localStorage.setItem("orcs.sessionToken", "<token>")`.
+
 ## Repository Layout
 
 ```

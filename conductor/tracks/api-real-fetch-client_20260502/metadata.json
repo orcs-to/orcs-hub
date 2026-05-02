@@ -2,18 +2,23 @@
   "id": "api-real-fetch-client_20260502",
   "title": "Real FetchApiClient + CORS",
   "type": "feature",
-  "status": "active",
+  "status": "verifying",
   "created": "2026-05-03T00:00:00Z",
   "updated": "2026-05-03T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "in-progress",
+  "current_phase": 6,
+  "current_task": "complete",
   "phases": {
     "total": 6,
-    "completed": 0
+    "completed": 6
   },
   "tasks": {
     "total": 12,
-    "completed": 0
+    "completed": 12
   },
-  "commits": []
+  "commits": [
+    "38ee4ce feat(api): add CORS middleware allowing the web origin",
+    "395e9eb feat(web): real FetchApiClient backed by apps/api over fetch",
+    "1d07f03 feat(web): global loading + error boundaries",
+    "0947fce test(web): msw-backed wire tests for FetchApiClient"
+  ]
 }
