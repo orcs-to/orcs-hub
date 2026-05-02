@@ -8,6 +8,13 @@
       "when": 1777755966814,
       "tag": "0000_early_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1777758855014,
+      "tag": "0001_spotty_toad",
+      "breakpoints": true
     }
   ]
 }

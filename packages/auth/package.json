@@ -2,7 +2,7 @@
   "name": "@orcs-to/auth",
   "version": "0.0.0",
   "private": false,
-  "description": "AuthProvider implementations for orcs (Better Auth, WorkOS adapters land in later tracks).",
+  "description": "AuthProvider implementations for orcs (Better Auth in OSS; WorkOS SSO adapter lands in a follow-up track).",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -14,7 +14,17 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
-  "dependencies": { "@orcs-to/core": "workspace:*" },
+  "dependencies": {
+    "@orcs-to/core": "workspace:*",
+    "@orcs-to/db": "workspace:*",
+    "better-auth": "1.2.12",
+    "drizzle-orm": "0.38.3"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "10.16.0",
+    "postgres": "3.4.5",
+    "testcontainers": "10.16.0"
+  },
   "engines": { "node": ">=22.0.0" },
   "publishConfig": { "access": "public" }
 }

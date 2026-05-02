@@ -1,5 +1,5 @@
 import type { Role } from "@orcs-to/core";
-import { pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Orgs are the top-level tenancy boundary. Every tenant-scoped row in the
@@ -16,11 +16,18 @@ export const organizations = pgTable("organizations", {
 /**
  * Users are global identities. A user has zero or more memberships to
  * orgs. There is no per-org user record.
+ *
+ * `emailVerified` and `image` exist to satisfy Better Auth's `user`
+ * model contract (see `packages/db/src/schema/auth.ts` for the rest of
+ * the auth tables and the RLS posture rationale). They are kept here so
+ * the `users` table stays the single canonical source for user identity.
  */
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
+  emailVerified: boolean("email_verified").default(false).notNull(),
+  image: text("image"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

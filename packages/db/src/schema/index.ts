@@ -3,6 +3,7 @@
  * here when generating migrations.
  */
 export * from "./orgs.js";
+export * from "./auth.js";
 export * from "./missions.js";
 export * from "./mission-runs.js";
 export * from "./checkpoints.js";
