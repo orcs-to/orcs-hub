@@ -1,0 +1,19 @@
+{
+  "id": "docker-sandbox_20260502",
+  "title": "Docker SandboxProvider",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 3,
+  "current_task": "complete",
+  "phases": {
+    "total": 3,
+    "completed": 3
+  },
+  "tasks": {
+    "total": 16,
+    "completed": 16
+  },
+  "commits": []
+}
