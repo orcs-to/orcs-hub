@@ -1,0 +1,23 @@
+{
+  "name": "@orcs-to/adapter-claude-code",
+  "version": "0.0.0",
+  "private": false,
+  "description": "Claude-Agent-SDK-backed AgentAdapter for orcs.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.2.126",
+    "@orcs-to/core": "workspace:*"
+  },
+  "engines": { "node": ">=22.0.0" },
+  "publishConfig": { "access": "public" }
+}

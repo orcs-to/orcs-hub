@@ -1,0 +1,23 @@
+{
+  "id": "agent-adapter-claude-code_20260502",
+  "title": "Claude-Agent-SDK-backed AgentAdapter",
+  "type": "feature",
+  "status": "closed",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 3,
+  "current_task": "complete",
+  "phases": {
+    "total": 3,
+    "completed": 3
+  },
+  "tasks": {
+    "total": 15,
+    "completed": 15
+  },
+  "commits": [
+    "cb4a7c8: chore(adapter/claude-code): scaffold agent-adapter-claude-code track and wire deps (agent-adapter-claude-code_20260502)",
+    "d035c95: feat(adapter/claude-code): ClaudeCodeAgentAdapter with event mapping and contract self-test (agent-adapter-claude-code_20260502)",
+    "00338f3: test(adapter/claude-code): live SDK integration test gated by ANTHROPIC_API_KEY and changeset (agent-adapter-claude-code_20260502)"
+  ]
+}
