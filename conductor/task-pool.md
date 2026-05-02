@@ -4,46 +4,40 @@ Live state of orcs orchestration. Updated as teams advance.
 
 ## Active
 
-| Track ID | Title | Owner | Worktree branch | Status |
-|---|---|---|---|---|
-| temporal-worker_20260502 | Temporal-backed RunEngine in apps/worker | team-temporal | `<set on spawn>` | dispatched |
-| docker-sandbox_20260502 | Docker-backed SandboxProvider | team-docker | `<set on spawn>` | dispatched |
-| better-auth_20260502 | Better Auth-backed AuthProvider | team-auth | `<set on spawn>` | dispatched |
-| mcp-tool-provider_20260502 | MCP-backed ToolProvider | team-mcp | `<set on spawn>` | dispatched |
+_(none — all 4 parallel teams completed and integrated)_
 
 ## Queued
 
 | Track ID | Title | Blocked by |
 |---|---|---|
-| mission-lifecycle-smoke_20260502 | End-to-end mission lifecycle smoke test | all 4 active tracks |
+| mission-lifecycle-smoke_20260502 | End-to-end mission lifecycle smoke test | (unblocked — ready to dispatch) |
 
 ## Completed
 
-| Track ID | Title | Closed |
-|---|---|---|
-| repo-skeleton_20260502 | Repo Skeleton + Sacred Interfaces + Core Primitives | 2026-05-02 |
-
-## Coordination Rules
-
-- Teams work in isolated git worktrees; no shared file writes during execution.
-- Teams MUST NOT modify: `conductor/tracks.md`, `conductor/index.md`, `conductor/task-pool.md`, `LICENSE` — coordinator owns those.
-- Teams MAY modify: their track's `conductor/tracks/<id>/` directory; their owned package(s); root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.base.json` if necessary.
-- Teams self-verify via `pnpm verify` before committing.
-- Each team uses Conventional Commits with scope matching their package.
-- On completion: team reports commits, test counts, deviations, open issues.
-- Coordinator merges worktree branches sequentially, resolving lockfile/dependency conflicts.
+| Track ID | Title | Closed | Tests |
+|---|---|---|---|
+| repo-skeleton_20260502 | Repo Skeleton + Sacred Interfaces + Core Primitives | 2026-05-02 | 90 |
+| docker-sandbox_20260502 | Docker-backed SandboxProvider | 2026-05-02 | 11 |
+| mcp-tool-provider_20260502 | MCP-backed ToolProvider | 2026-05-02 | 18 |
+| temporal-worker_20260502 | Temporal-backed RunEngine | 2026-05-02 | 11 (+1 gated) |
+| better-auth_20260502 | Better Auth-backed AuthProvider | 2026-05-02 | 19 (+ 4 api) |
 
 ## Architecture Snapshot
 
-The 8 sacred provider interfaces live in `packages/core/src/providers/`. Each track lights up one:
+| Provider | Owner Track | Status | Real impl |
+|---|---|---|---|
+| RunEngine | temporal-worker_20260502 | shipped | `TemporalRunEngine` in `apps/worker` |
+| SandboxProvider | docker-sandbox_20260502 | shipped | `DockerSandboxProvider` in `packages/adapters/docker` |
+| AgentAdapter | (next track candidate) | not yet | `NoopAgentAdapter` placeholder |
+| ToolProvider | mcp-tool-provider_20260502 | shipped | `McpToolProvider` in `packages/adapters/mcp` |
+| AuthProvider | better-auth_20260502 | shipped | `BetterAuthProvider` in `packages/auth` |
+| BillingProvider | (cloud only) | deferred | `NoopBillingProvider` |
+| StorageProvider | (later track — MinIO/S3) | not yet | `MemoryStorageProvider` placeholder |
+| TelemetryProvider | (later track — OTel collector) | not yet | `StdoutTelemetryProvider` |
 
-| Provider | Owner Track | Status |
-|---|---|---|
-| RunEngine | temporal-worker | active |
-| SandboxProvider | docker-sandbox | active |
-| AgentAdapter | (later track) | queued |
-| ToolProvider | mcp-tool-provider | active |
-| AuthProvider | better-auth | active |
-| BillingProvider | (cloud only) | deferred |
-| StorageProvider | (later track — MinIO/S3) | queued |
-| TelemetryProvider | (later track — OTel collector) | queued |
+## Integration Receipt
+
+- Cold-cache `pnpm install && pnpm verify`: **32/32 tasks green** in 31.5s
+- Tests across the integrated tree: **149+ passing** (71 core / 19 db / 19 auth / 4 api / 18 mcp / 11 docker / 11+1 temporal / 2 cli)
+- All 4 worktree branches merged into `main` with isolated lockfile-only conflicts (resolved by regenerating)
+- Conductor state synchronized: `tracks.md` and `index.md` reflect 5 closed tracks

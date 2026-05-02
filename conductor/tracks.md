@@ -3,6 +3,10 @@
 | Status | Track ID | Title | Created | Updated |
 | ------ | -------- | ----- | ------- | ------- |
 | closed | [repo-skeleton_20260502](./tracks/repo-skeleton_20260502/index.md) | Repo Skeleton + Sacred Interfaces + Core Primitives | 2026-05-02 | 2026-05-02 |
+| closed | [docker-sandbox_20260502](./tracks/docker-sandbox_20260502/index.md) | Docker-backed SandboxProvider | 2026-05-02 | 2026-05-02 |
+| closed | [mcp-tool-provider_20260502](./tracks/mcp-tool-provider_20260502/index.md) | MCP-backed ToolProvider | 2026-05-02 | 2026-05-02 |
+| closed | [temporal-worker_20260502](./tracks/temporal-worker_20260502/index.md) | Temporal-backed RunEngine in apps/worker | 2026-05-02 | 2026-05-02 |
+| closed | [better-auth_20260502](./tracks/better-auth_20260502/index.md) | Better Auth-backed AuthProvider | 2026-05-02 | 2026-05-02 |
 
 <!-- Tracks registered by /conductor:new-track -->
 
