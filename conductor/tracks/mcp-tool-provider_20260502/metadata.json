@@ -15,5 +15,9 @@
     "total": 16,
     "completed": 16
   },
-  "commits": []
+  "commits": [
+    "557170e: chore(adapter/mcp): scaffold mcp-tool-provider track and wire deps (mcp-tool-provider_20260502)",
+    "3fbd4d2: feat(adapter/mcp): McpToolProvider with schema validation, client registry, contract self-test (mcp-tool-provider_20260502)",
+    "cc1270e: test(adapter/mcp): in-process integration coverage and changeset (mcp-tool-provider_20260502)"
+  ]
 }
