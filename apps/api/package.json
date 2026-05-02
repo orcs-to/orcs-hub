@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@hono/node-server": "1.13.7",
+    "@orcs-to/adapter-github": "workspace:*",
     "@orcs-to/auth": "workspace:*",
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
@@ -20,6 +21,7 @@
     "zod": "3.24.1"
   },
   "devDependencies": {
+    "@octokit/webhooks-methods": "5.1.1",
     "tsx": "4.19.2"
   },
   "engines": { "node": ">=22.0.0" }
