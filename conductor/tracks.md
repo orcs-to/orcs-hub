@@ -7,6 +7,7 @@
 | closed | [mcp-tool-provider_20260502](./tracks/mcp-tool-provider_20260502/index.md) | MCP-backed ToolProvider | 2026-05-02 | 2026-05-02 |
 | closed | [temporal-worker_20260502](./tracks/temporal-worker_20260502/index.md) | Temporal-backed RunEngine in apps/worker | 2026-05-02 | 2026-05-02 |
 | closed | [better-auth_20260502](./tracks/better-auth_20260502/index.md) | Better Auth-backed AuthProvider | 2026-05-02 | 2026-05-02 |
+| closed | [mission-lifecycle-smoke_20260502](./tracks/mission-lifecycle-smoke_20260502/index.md) | End-to-end mission lifecycle smoke test | 2026-05-02 | 2026-05-02 |
 
 <!-- Tracks registered by /conductor:new-track -->
 

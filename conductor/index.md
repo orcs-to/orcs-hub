@@ -13,7 +13,7 @@ Navigation hub for project context.
 
 ## Active Tracks
 
-_(none active — 5 tracks closed; mission-lifecycle smoke test queued)_
+_(none active — 6 tracks closed)_
 
 **Closed:**
 - [repo-skeleton_20260502](./tracks/repo-skeleton_20260502/index.md) — Repo Skeleton + Sacred Interfaces + Core Primitives
@@ -21,6 +21,7 @@ _(none active — 5 tracks closed; mission-lifecycle smoke test queued)_
 - [mcp-tool-provider_20260502](./tracks/mcp-tool-provider_20260502/index.md) — MCP-backed ToolProvider
 - [temporal-worker_20260502](./tracks/temporal-worker_20260502/index.md) — Temporal-backed RunEngine
 - [better-auth_20260502](./tracks/better-auth_20260502/index.md) — Better Auth-backed AuthProvider
+- [mission-lifecycle-smoke_20260502](./tracks/mission-lifecycle-smoke_20260502/index.md) — End-to-end mission lifecycle smoke test
 
 <!-- Auto-populated by /conductor:new-track -->
 
