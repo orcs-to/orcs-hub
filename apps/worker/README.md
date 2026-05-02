@@ -34,13 +34,37 @@ The Temporal Web UI is reachable at <http://localhost:8233>.
 
 | Command | Scope |
 |---------|-------|
-| `pnpm --filter @orcs-to/worker test` | Unit + contract tests against an in-process `TestWorkflowEnvironment` |
-| `ORCS_SKIP_TEMPORAL_INTEGRATION=1 pnpm --filter @orcs-to/worker test` | Same, but skip even the embedded Temporal env (use when Docker / native bridge is unavailable) |
+| `pnpm --filter @orcs-to/worker test` | Unit + contract tests + integrated smoke (boots Postgres via testcontainers + embedded Temporal) |
+| `ORCS_SKIP_TEMPORAL_INTEGRATION=1 pnpm --filter @orcs-to/worker test` | Skip the embedded Temporal env contract suite (use when the Temporal native bridge is unavailable) |
+| `ORCS_SKIP_E2E=1 pnpm --filter @orcs-to/worker test` | Skip the integrated mission-lifecycle smoke (use when Docker / testcontainers is unavailable) |
 | `ORCS_TEMPORAL_INTEGRATION=1 pnpm --filter @orcs-to/worker test` | Adds the Compose-managed end-to-end test (requires the dev server above) |
 
 The contract suite runs the eight required `runRunEngineContract`
 assertions against a live `TemporalRunEngine` so regressions surface
 locally before they reach CI.
+
+### Mission-lifecycle smoke (`mission-lifecycle-smoke_20260502`)
+
+`src/test/mission-lifecycle-e2e.test.ts` is the integrated smoke that
+proves the four real provider implementations from the previous
+parallel batch wire together end-to-end:
+
+| Provider | Implementation in this smoke |
+|----------|------------------------------|
+| `RunEngine` | Real `TemporalRunEngine` against `TestWorkflowEnvironment.createLocal()` |
+| `SandboxProvider` | Real `MemoryDockerSandboxProvider` (Docker-shape, no Docker socket) |
+| `ToolProvider` | Real `McpToolProvider` against an in-process stub MCP server |
+| `AuthProvider` | Real `BetterAuthProvider` against the live Postgres |
+| `AgentAdapter` / `BillingProvider` / `StorageProvider` / `TelemetryProvider` | No-op defaults from `@orcs-to/core` |
+
+The smoke seeds an Org (direct insert, no RLS on `organizations`),
+signs up a User via Better Auth's signup API, inserts a Membership +
+Mission row inside `withTenant`, then walks the workflow through
+`start → started → checkpoint → resume → completed` and asserts the
+durable `mission_runs` row reflects the lifecycle.
+
+Skip via `ORCS_SKIP_E2E=1` on environments without Docker (the
+testcontainers Postgres boot needs the daemon).
 
 ## Stubbed collaborators
 
