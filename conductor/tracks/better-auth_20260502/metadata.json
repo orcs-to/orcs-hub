@@ -15,5 +15,10 @@
     "total": 22,
     "completed": 22
   },
-  "commits": []
+  "commits": [
+    "3a778a1: feat(db): add better-auth tables and extend users for auth (better-auth_20260502)",
+    "c127fc6: feat(auth): implement BetterAuthProvider with better-auth wiring (better-auth_20260502)",
+    "d37e76d: feat(api): add requireSession middleware and protected /me route (better-auth_20260502)",
+    "bf94eb1: docs(auth): track docs and changeset for better-auth_20260502 (better-auth_20260502)"
+  ]
 }
