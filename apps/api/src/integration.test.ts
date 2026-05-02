@@ -27,7 +27,9 @@ import type {
 } from "./schemas.js";
 import { FixedSessionAuthProvider, StubRunEngine } from "./test-helpers.js";
 
-const skip = process.env["ORCS_SKIP_API_INTEGRATION"] === "1";
+const skip =
+  process.env["ORCS_SKIP_API_INTEGRATION"] === "1" ||
+  process.env["ORCS_SKIP_DB_INTEGRATION"] === "1";
 
 const dbMigrationsFolder = (): string => {
   const req = createRequire(import.meta.url);
