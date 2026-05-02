@@ -8,6 +8,10 @@
 | closed | [temporal-worker_20260502](./tracks/temporal-worker_20260502/index.md) | Temporal-backed RunEngine in apps/worker | 2026-05-02 | 2026-05-02 |
 | closed | [better-auth_20260502](./tracks/better-auth_20260502/index.md) | Better Auth-backed AuthProvider | 2026-05-02 | 2026-05-02 |
 | closed | [mission-lifecycle-smoke_20260502](./tracks/mission-lifecycle-smoke_20260502/index.md) | End-to-end mission lifecycle smoke test | 2026-05-02 | 2026-05-02 |
+| closed | [agent-adapter-claude-code_20260502](./tracks/agent-adapter-claude-code_20260502/index.md) | Claude Agent SDK-backed AgentAdapter | 2026-05-02 | 2026-05-02 |
+| closed | [github-adapter_20260502](./tracks/github-adapter_20260502/index.md) | GitHub adapter + webhook route | 2026-05-02 | 2026-05-02 |
+| closed | [api-mission-routes_20260502](./tracks/api-mission-routes_20260502/index.md) | apps/api mission CRUD + checkpoint approval | 2026-05-02 | 2026-05-02 |
+| closed | [web-control-plane_20260502](./tracks/web-control-plane_20260502/index.md) | apps/web mission/clans/receipts views | 2026-05-02 | 2026-05-02 |
 
 <!-- Tracks registered by /conductor:new-track -->
 
