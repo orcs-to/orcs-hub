@@ -2,7 +2,7 @@
   "name": "@orcs-to/worker",
   "version": "0.0.0",
   "private": true,
-  "description": "orcs mission worker (Temporal worker bootstrap lands in a later track).",
+  "description": "orcs mission worker — Temporal-backed RunEngine + workflows + activities.",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
@@ -13,9 +13,14 @@
   },
   "dependencies": {
     "@orcs-to/core": "workspace:*",
-    "@orcs-to/db": "workspace:*"
+    "@orcs-to/db": "workspace:*",
+    "@temporalio/activity": "1.11.7",
+    "@temporalio/client": "1.11.7",
+    "@temporalio/worker": "1.11.7",
+    "@temporalio/workflow": "1.11.7"
   },
   "devDependencies": {
+    "@temporalio/testing": "1.11.7",
     "tsx": "4.19.2"
   },
   "engines": { "node": ">=22.0.0" }

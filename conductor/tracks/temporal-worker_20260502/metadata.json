@@ -1,0 +1,19 @@
+{
+  "id": "temporal-worker_20260502",
+  "title": "Temporal-backed RunEngine in apps/worker",
+  "type": "feature",
+  "status": "verifying",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 4,
+  "current_task": "complete",
+  "phases": {
+    "total": 4,
+    "completed": 4
+  },
+  "tasks": {
+    "total": 13,
+    "completed": 13
+  },
+  "commits": []
+}
