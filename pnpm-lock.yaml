@@ -35,6 +35,9 @@ importers:
       '@hono/node-server':
         specifier: 1.13.7
         version: 1.13.7(hono@4.6.14)
+      '@hono/zod-openapi':
+        specifier: 0.18.4
+        version: 0.18.4(hono@4.6.14)(zod@3.24.1)
       '@orcs-to/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -44,6 +47,15 @@ importers:
       '@orcs-to/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@orcs-to/worker':
+        specifier: workspace:*
+        version: link:../worker
+      '@scalar/hono-api-reference':
+        specifier: 0.8.10
+        version: 0.8.10(hono@4.6.14)
+      drizzle-orm:
+        specifier: 0.38.3
+        version: 0.38.3(@types/react@19.0.2)(kysely@0.28.16)(postgres@3.4.5)(react@19.0.0)
       hono:
         specifier: 4.6.14
         version: 4.6.14
@@ -51,6 +63,15 @@ importers:
         specifier: 3.24.1
         version: 3.24.1
     devDependencies:
+      '@testcontainers/postgresql':
+        specifier: 10.16.0
+        version: 10.16.0
+      postgres:
+        specifier: 3.4.5
+        version: 3.4.5
+      testcontainers:
+        specifier: 10.16.0
+        version: 10.16.0
       tsx:
         specifier: 4.19.2
         version: 4.19.2
@@ -264,6 +285,11 @@ importers:
   packages/ui: {}
 
 packages:
+
+  '@asteasolutions/zod-to-openapi@7.3.4':
+    resolution: {integrity: sha512-/2rThQ5zPi9OzVwes6U7lK1+Yvug0iXu25olp7S0XsYmOqnyMfxH7gdSQjn/+DSOHRg7wnotwGJSyL+fBKdnEA==}
+    peerDependencies:
+      zod: ^3.20.2
 
   '@babel/runtime@7.29.2':
     resolution: {integrity: sha512-JiDShH45zKHWyGe4ZNVRrCjBz8Nh9TMmZG1kh4QTK8hCBTWBi8Da+i7s1fJw7/lYpM4ccepSNfqzZ/QvABBi5g==}
@@ -982,6 +1008,19 @@ packages:
     peerDependencies:
       hono: ^4
 
+  '@hono/zod-openapi@0.18.4':
+    resolution: {integrity: sha512-6NHMHU96Hh32B1yDhb94Z4Z5/POsmEu2AXpWLWcBq9arskRnOMt2752yEoXoADV8WUAc7H1IkNaQHGj1ytXbYw==}
+    engines: {node: '>=16.0.0'}
+    peerDependencies:
+      hono: '>=4.3.6'
+      zod: 3.*
+
+  '@hono/zod-validator@0.4.3':
+    resolution: {integrity: sha512-xIgMYXDyJ4Hj6ekm9T9Y27s080Nl9NXHcJkOvkXPhubOLj8hZkOL8pDnnXfvCf5xEE8Q4oMFenQUZZREUY2gqQ==}
+    peerDependencies:
+      hono: '>=3.9.0'
+      zod: ^3.19.1
+
   '@img/sharp-darwin-arm64@0.33.5':
     resolution: {integrity: sha512-UT4p+iz/2H4twwAoLCqfA9UH5pI6DggwKEGuaPy7nCVQ8ZsiY5PIcrRvD1DzuY3qYL07NtIQcWnBSY/heikIFQ==}
     engines: {node: ^18.17.0 || ^20.3.0 || >=21.0.0}
@@ -1515,6 +1554,24 @@ packages:
     resolution: {integrity: sha512-Nd/SgG27WoA9e+/TdK74KnHz852TLa94ovOYySo/yMPuTmpckK/jIF2jSwS3g7ELSKXK13/cVdmg1Z/DaCWKxA==}
     cpu: [x64]
     os: [win32]
+
+  '@scalar/core@0.2.16':
+    resolution: {integrity: sha512-PYIsWbaC/0jE61aundn3koUE+m9beOSEgu+fCxB1G31PmoloIQdVcRp6O95uCa89TofPU317u+8SjeIG8NuWpw==}
+    engines: {node: '>=18'}
+
+  '@scalar/hono-api-reference@0.8.10':
+    resolution: {integrity: sha512-wZQMsvU2okC3RkqYPtjhd0LjSlO7BUjgE//zFPzYAcLD7lhH6qxvXporYgR0gnMBonhH9QiWmGHKkRdOrdisug==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      hono: ^4.0.0
+
+  '@scalar/openapi-types@0.2.3':
+    resolution: {integrity: sha512-O1GwqLpcRc3GKXTbeBZ5E12fXR2ltpqGWk4RfhoN4ebKZsPVknV5at5425G97E1SwMy12BporRvn90k1Z+MruQ==}
+    engines: {node: '>=18'}
+
+  '@scalar/types@0.1.16':
+    resolution: {integrity: sha512-v1L96F8Inn27NUw5Xcl0iifw3SOX0R9WBV6GeswR23s8i1SJz7UiLEi8rLOqOB5DiLtC8hDK0kNl4TKn7MNJWQ==}
+    engines: {node: '>=18'}
 
   '@simplewebauthn/browser@13.3.0':
     resolution: {integrity: sha512-BE/UWv6FOToAdVk0EokzkqQQDOWtNydYlY6+OrmiZ5SCNmb41VehttboTetUM3T/fr6EAFYVXjz4My2wg230rQ==}
@@ -2824,6 +2881,11 @@ packages:
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
+  nanoid@5.1.11:
+    resolution: {integrity: sha512-v+KEsUv2ps74PaSKv0gHTxTCgMXOIfBEbaqa6w6ISIGC7ZsvHN4N9oJ8d4cmf0n5oTzQz2SLmThbQWhjd/8eKg==}
+    engines: {node: ^18 || >=20}
+    hasBin: true
+
   nanostores@0.11.4:
     resolution: {integrity: sha512-k1oiVNN4hDK8NcNERSZLQiMfRzEGtfnvZvdBvey3SQbgn8Dcrk0h1I6vpxApjb10PFUflZrgJ2WEZyJQ+5v7YQ==}
     engines: {node: ^18.0.0 || >=20.0.0}
@@ -2878,6 +2940,9 @@ packages:
 
   once@1.4.0:
     resolution: {integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==}
+
+  openapi3-ts@4.5.0:
+    resolution: {integrity: sha512-jaL+HgTq2Gj5jRcfdutgRGLosCy/hT8sQf6VOy+P+g36cZOjI1iukdPnijC+4CmeRzg/jEllJUboEic2FhxhtQ==}
 
   os-tmpdir@1.0.2:
     resolution: {integrity: sha512-D2FR03Vir7FIu45XBY20mTb+/ZSWB00sjU9jdQXt83gDrI4Ztz5Fs7/yy74g2N5SVQY4xY1qDr4rNddwYRVX0g==}
@@ -3641,6 +3706,11 @@ packages:
 
 snapshots:
 
+  '@asteasolutions/zod-to-openapi@7.3.4(zod@3.24.1)':
+    dependencies:
+      openapi3-ts: 4.5.0
+      zod: 3.24.1
+
   '@babel/runtime@7.29.2': {}
 
   '@balena/dockerignore@1.0.2': {}
@@ -4154,6 +4224,18 @@ snapshots:
     dependencies:
       hono: 4.6.14
 
+  '@hono/zod-openapi@0.18.4(hono@4.6.14)(zod@3.24.1)':
+    dependencies:
+      '@asteasolutions/zod-to-openapi': 7.3.4(zod@3.24.1)
+      '@hono/zod-validator': 0.4.3(hono@4.6.14)(zod@3.24.1)
+      hono: 4.6.14
+      zod: 3.24.1
+
+  '@hono/zod-validator@0.4.3(hono@4.6.14)(zod@3.24.1)':
+    dependencies:
+      hono: 4.6.14
+      zod: 3.24.1
+
   '@img/sharp-darwin-arm64@0.33.5':
     optionalDependencies:
       '@img/sharp-libvips-darwin-arm64': 1.0.4
@@ -4665,6 +4747,25 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.60.2':
     optional: true
+
+  '@scalar/core@0.2.16':
+    dependencies:
+      '@scalar/types': 0.1.16
+
+  '@scalar/hono-api-reference@0.8.10(hono@4.6.14)':
+    dependencies:
+      '@scalar/core': 0.2.16
+      hono: 4.6.14
+
+  '@scalar/openapi-types@0.2.3':
+    dependencies:
+      zod: 3.24.1
+
+  '@scalar/types@0.1.16':
+    dependencies:
+      '@scalar/openapi-types': 0.2.3
+      nanoid: 5.1.11
+      zod: 3.24.1
 
   '@simplewebauthn/browser@13.3.0': {}
 
@@ -6052,6 +6153,8 @@ snapshots:
 
   nanoid@3.3.12: {}
 
+  nanoid@5.1.11: {}
+
   nanostores@0.11.4: {}
 
   negotiator@1.0.0: {}
@@ -6098,6 +6201,10 @@ snapshots:
   once@1.4.0:
     dependencies:
       wrappy: 1.0.2
+
+  openapi3-ts@4.5.0:
+    dependencies:
+      yaml: 2.8.4
 
   os-tmpdir@1.0.2: {}
 

@@ -1,24 +1,63 @@
-import type { AuthProvider } from "@orcs-to/auth";
-import { Hono } from "hono";
+import { OpenAPIHono } from "@hono/zod-openapi";
+import type { AuthProvider, RunEngine } from "@orcs-to/core";
+import type { OrcsDb } from "@orcs-to/db";
+import { Scalar } from "@scalar/hono-api-reference";
+import type { ApiDeps } from "./deps.js";
 import type { ApiVariables } from "./middleware/require-session.js";
+import { buildCheckpointRoutes } from "./routes/checkpoints.js";
 import { buildMeRoutes } from "./routes/me.js";
+import { buildMissionRoutes } from "./routes/missions.js";
+import { buildReceiptRoutes } from "./routes/receipts.js";
 
 /**
  * Build the Hono app. Exposed as a function so the test suite can
  * exercise routes without binding a port.
  *
- * `authProvider` is required when any session-gated route is mounted;
- * for the v0 surface only `/me` requires it.
+ * `authProvider` resolves sessions for `requireSession`-gated routes.
+ * `db` is the Drizzle client; every tenant-scoped query goes through
+ * `withTenant`. `runEngine` is injected (rather than constructed here)
+ * so unit tests can pass a stub and the production wiring in
+ * `apps/api/src/index.ts` constructs a `TemporalRunEngine`.
  */
 export type BuildAppInput = {
   readonly authProvider: AuthProvider;
+  readonly db?: OrcsDb;
+  readonly runEngine?: RunEngine;
 };
 
-export const buildApp = (input: BuildAppInput): Hono<{ Variables: ApiVariables }> => {
-  const app = new Hono<{ Variables: ApiVariables }>();
+export const buildApp = (input: BuildAppInput): OpenAPIHono<{ Variables: ApiVariables }> => {
+  const app = new OpenAPIHono<{ Variables: ApiVariables }>();
 
   app.get("/health", (c) => c.json({ status: "ok" as const }));
   app.route("/me", buildMeRoutes(input.authProvider));
+
+  if (input.db && input.runEngine) {
+    const deps: ApiDeps = {
+      authProvider: input.authProvider,
+      db: input.db,
+      runEngine: input.runEngine,
+    };
+    app.route("/missions", buildMissionRoutes(deps));
+    app.route("/missions", buildReceiptRoutes(deps));
+    app.route("/checkpoints", buildCheckpointRoutes(deps));
+  }
+
+  app.doc("/openapi.json", {
+    openapi: "3.0.0",
+    info: {
+      title: "orcs API",
+      version: "0.0.0",
+      description: "orcs control-plane HTTP API. Missions in, receipts out.",
+    },
+  });
+
+  app.get(
+    "/docs",
+    Scalar({
+      url: "/openapi.json",
+      pageTitle: "orcs API Reference",
+    }),
+  );
 
   return app;
 };

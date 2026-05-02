@@ -1,0 +1,19 @@
+{
+  "id": "api-mission-routes_20260502",
+  "title": "Mission + Checkpoint API Routes",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 5,
+  "current_task": "complete",
+  "phases": {
+    "total": 5,
+    "completed": 5
+  },
+  "tasks": {
+    "total": 18,
+    "completed": 18
+  },
+  "commits": []
+}

@@ -1,13 +1,18 @@
 import { serve } from "@hono/node-server";
-import { NoopAuthProvider } from "@orcs-to/core";
+import { NoopAuthProvider, NoopRunEngine } from "@orcs-to/core";
 import { buildApp } from "./app.js";
 
 const port = Number(process.env["PORT"] ?? 3001);
 
-// The CLI / OSS deploy wires a real `BetterAuthProvider` here; for bare
-// `pnpm --filter @orcs-to/api dev` we fall back to `NoopAuthProvider`,
-// which rejects every session and surfaces the path explicitly.
-const app = buildApp({ authProvider: new NoopAuthProvider() });
+// The CLI / OSS deploy wires `BetterAuthProvider`, the production
+// `OrcsDb`, and a `TemporalRunEngine` here; the bare
+// `pnpm --filter @orcs-to/api dev` boot uses no-ops so the surface is
+// callable without external services.
+const app = buildApp({
+  authProvider: new NoopAuthProvider(),
+  runEngine: new NoopRunEngine(),
+});
+
 serve({ fetch: app.fetch, port }, (info) => {
   console.info(`[api] listening on :${info.port}`);
 });
