@@ -5,19 +5,20 @@
   "status": "in_progress",
   "created": "2026-05-02T00:00:00Z",
   "updated": "2026-05-02T00:00:00Z",
-  "current_phase": 4,
-  "current_task": "4.1",
+  "current_phase": 5,
+  "current_task": "5.1",
   "phases": {
     "total": 5,
-    "completed": 3
+    "completed": 4
   },
   "tasks": {
     "total": 57,
-    "completed": 35
+    "completed": 47
   },
   "commits": [
     "62af1d1: chore: bootstrap monorepo foundation (repo-skeleton_20260502)",
     "84d5142: feat(core): mission, receipt, and supporting domain primitives (repo-skeleton_20260502)",
-    "212b489: feat(core): sacred provider interfaces with contract suites and reference impls (repo-skeleton_20260502)"
+    "212b489: feat(core): sacred provider interfaces with contract suites and reference impls (repo-skeleton_20260502)",
+    "19c0257: feat(db): postgres schema, drizzle migrations, and force-rls tenant isolation (repo-skeleton_20260502)"
   ]
 }

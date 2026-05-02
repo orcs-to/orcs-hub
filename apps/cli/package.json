@@ -1,0 +1,22 @@
+{
+  "name": "@orcs-to/orcs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "orcs CLI — npx @orcs-to/orcs summon to start the local stack.",
+  "type": "module",
+  "bin": {
+    "orcs": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@orcs-to/core": "workspace:*",
+    "commander": "12.1.0"
+  },
+  "engines": { "node": ">=22.0.0" }
+}

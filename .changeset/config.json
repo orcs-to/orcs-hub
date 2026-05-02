@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@orcs-to/web", "@orcs-to/api", "@orcs-to/worker", "@orcs-to/cli"]
+  "ignore": ["@orcs-to/web", "@orcs-to/api", "@orcs-to/worker", "@orcs-to/orcs", "@orcs-to/ui", "@orcs-to/config"]
 }

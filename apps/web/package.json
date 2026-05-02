@@ -1,0 +1,25 @@
+{
+  "name": "@orcs-to/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "orcs control plane UI.",
+  "scripts": {
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "echo 'lint handled by root biome' && exit 0",
+    "dev": "next dev -p 3000",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "@orcs-to/core": "workspace:*",
+    "next": "15.1.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2"
+  },
+  "engines": { "node": ">=22.0.0" }
+}

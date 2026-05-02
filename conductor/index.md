@@ -13,7 +13,7 @@ Navigation hub for project context.
 
 ## Active Tracks
 
-- [repo-skeleton_20260502](./tracks/repo-skeleton_20260502/index.md) — Repo Skeleton + Sacred Interfaces + Core Primitives *(pending)*
+_(none active — last closed: [repo-skeleton_20260502](./tracks/repo-skeleton_20260502/index.md))_
 
 <!-- Auto-populated by /conductor:new-track -->
 

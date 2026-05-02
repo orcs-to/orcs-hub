@@ -1,0 +1,25 @@
+{
+  "name": "@orcs-to/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "orcs control-plane HTTP API.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "1.13.7",
+    "@orcs-to/core": "workspace:*",
+    "@orcs-to/db": "workspace:*",
+    "hono": "4.6.14",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "tsx": "4.19.2"
+  },
+  "engines": { "node": ">=22.0.0" }
+}

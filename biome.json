@@ -88,11 +88,16 @@
   "overrides": [
     {
       "include": [
-        "apps/web/**/*.{ts,tsx}",
-        "**/*.config.{ts,js,mjs}",
+        "apps/web/**/*.ts",
+        "apps/web/**/*.tsx",
+        "apps/web/**/*.mjs",
+        "**/*.config.ts",
+        "**/*.config.js",
+        "**/*.config.mjs",
         "**/vitest.config.ts",
         "**/vitest.workspace.ts",
-        "**/drizzle.config.ts"
+        "**/drizzle.config.ts",
+        "**/next.config.mjs"
       ],
       "linter": {
         "rules": {

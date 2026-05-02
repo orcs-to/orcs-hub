@@ -1,0 +1,22 @@
+{
+  "name": "@orcs-to/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "orcs mission worker (Temporal worker bootstrap lands in a later track).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "dev": "tsx watch src/index.ts"
+  },
+  "dependencies": {
+    "@orcs-to/core": "workspace:*",
+    "@orcs-to/db": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "4.19.2"
+  },
+  "engines": { "node": ">=22.0.0" }
+}
