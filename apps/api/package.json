@@ -13,15 +13,22 @@
   },
   "dependencies": {
     "@hono/node-server": "1.13.7",
+    "@hono/zod-openapi": "0.18.4",
     "@orcs-to/adapter-github": "workspace:*",
     "@orcs-to/auth": "workspace:*",
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
+    "@orcs-to/worker": "workspace:*",
+    "@scalar/hono-api-reference": "0.8.10",
+    "drizzle-orm": "0.38.3",
     "hono": "4.6.14",
     "zod": "3.24.1"
   },
   "devDependencies": {
     "@octokit/webhooks-methods": "5.1.1",
+    "@testcontainers/postgresql": "10.16.0",
+    "postgres": "3.4.5",
+    "testcontainers": "10.16.0",
     "tsx": "4.19.2"
   },
   "engines": { "node": ">=22.0.0" }

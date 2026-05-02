@@ -5,6 +5,18 @@
   "description": "orcs mission worker — Temporal-backed RunEngine + workflows + activities.",
   "type": "module",
   "main": "./dist/index.js",
+  "exports": {
+    ".": { "import": "./dist/index.js" },
+    "./temporal-run-engine": {
+      "types": "./dist/temporal-run-engine.d.ts",
+      "import": "./dist/temporal-run-engine.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    }
+  },
+  "files": ["dist", "src"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
