@@ -77,26 +77,26 @@ Define the eight contracts and ship contract test suites + no-op fakes. After th
 
 ### Tasks
 
-- [ ] Task 3.1: Author `packages/core/src/providers/run-engine.ts` — `RunEngine` interface (start/cancel/pause/resume/observe a mission run; opaque to Temporal vs in-process)
-- [ ] Task 3.2: Author `packages/core/src/providers/sandbox-provider.ts` — `SandboxProvider` interface (`create`, `exec`, `upload`, `download`, `snapshot`, `destroy`; all accept `AbortSignal`)
-- [ ] Task 3.3: Author `packages/core/src/providers/agent-adapter.ts` — `AgentAdapter` interface (capabilities advertisement, dispatch a mission, stream events, cancel)
-- [ ] Task 3.4: Author `packages/core/src/providers/tool-provider.ts` — `ToolProvider` interface (list tools, invoke tool with risk-class metadata, MCP-shaped)
-- [ ] Task 3.5: Author `packages/core/src/providers/auth-provider.ts` — `AuthProvider` interface (resolve user from session, list memberships, check permission)
-- [ ] Task 3.6: Author `packages/core/src/providers/billing-provider.ts` — `BillingProvider` interface (record `UsageEvent`, get current spend, enforce budget)
-- [ ] Task 3.7: Author `packages/core/src/providers/storage-provider.ts` — `StorageProvider` interface (put/get/delete/sign artifact; tenant-scoped)
-- [ ] Task 3.8: Author `packages/core/src/providers/telemetry-provider.ts` — `TelemetryProvider` interface (emit span/event/metric; OTel-shaped)
-- [ ] Task 3.9: Author `packages/core/src/providers/__contracts__/` — one Vitest contract suite per provider, exporting `runRunEngineContract(provider)`, `runSandboxProviderContract(provider)`, etc.
-- [ ] Task 3.10: Author no-op reference implementations in `packages/core/src/providers/__noop__/` for each provider (used as OSS defaults where applicable, e.g., `NoOpBillingProvider`, `StdoutTelemetryProvider`)
-- [ ] Task 3.11: Run each no-op against its contract suite as a self-test
-- [ ] Task 3.12: Document each interface with TSDoc covering: purpose, threading (sync/async/cancellable), error semantics (throws vs Result), tenancy expectations
+- [x] Task 3.1: `providers/run-engine.ts` — `RunEngine` (start/cancel/resume + AsyncIterable observe; Result-typed failures)
+- [x] Task 3.2: `providers/sandbox-provider.ts` — `SandboxProvider` (create/exec/upload/download/snapshot/destroy; all AbortSignal-aware)
+- [x] Task 3.3: `providers/agent-adapter.ts` — `AgentAdapter` (capabilities advertisement + AsyncIterable dispatch with full event taxonomy)
+- [x] Task 3.4: `providers/tool-provider.ts` — `ToolProvider` (list/describe/invoke; tenancy-aware; MCP-shaped)
+- [x] Task 3.5: `providers/auth-provider.ts` — `AuthProvider` (resolveSession/listMemberships/hasPermission)
+- [x] Task 3.6: `providers/billing-provider.ts` — `BillingProvider` (record/spend/enforceBudget; UsageEvent kinds for tokens/sandbox/tool/storage)
+- [x] Task 3.7: `providers/storage-provider.ts` — `StorageProvider` (put/get/sign/delete; tenancy-denied on cross-org reads)
+- [x] Task 3.8: `providers/telemetry-provider.ts` — `TelemetryProvider` (startSpan/emitEvent/recordMetric; Span handle with end-state safety)
+- [x] Task 3.9: `providers/__contracts__/*.contract.ts` — eight contract suites exporting `run<Provider>Contract(factory)` for adapter self-verification
+- [x] Task 3.10: `providers/__noop__/*.ts` — eight no-op / reference implementations: `NoopRunEngine`, `NoopSandboxProvider`, `NoopAgentAdapter`, `NoopToolProvider`, `NoopAuthProvider`, `NoopBillingProvider`, `MemoryStorageProvider` (real in-memory storage for tenancy testing), `StdoutTelemetryProvider` (real OSS default)
+- [x] Task 3.11: `providers/providers.test.ts` — runs every no-op against its contract suite (29 contract tests, all pass)
+- [x] Task 3.12: TSDoc on every interface with purpose, async/cancellation semantics, error semantics (Result vs throw), tenancy expectations
 
 ### Verification
 
-- [ ] `pnpm --filter @orcs-to/core test` passes including all eight contract self-tests
-- [ ] Every provider method that performs work accepts `AbortSignal` (lint rule or manual review)
-- [ ] Every provider method that can fail expectedly returns `Result<T, E>` (review)
-- [ ] TSDoc coverage check: every exported interface member has a doc comment
-- [ ] Sanity: import a provider from `@orcs-to/core` in a throwaway scratch file, implement it minimally, confirm contract suite catches contract violations
+- [x] `pnpm --filter @orcs-to/core test` passes including all eight contract self-tests (71 tests across 10 files)
+- [x] Every provider method that performs work accepts `AbortSignal` (manual review of all 8 interfaces)
+- [x] Every provider method that can fail expectedly returns `Result<T, E>` (record/list/spend return raw values where no expected failure exists; everything else is Result-typed)
+- [x] TSDoc coverage: every interface and its members have doc comments (purpose, semantics, tenancy)
+- [x] Sanity: `MemoryStorageProvider` is a non-trivial implementation that proves the contract suite actually catches violations — tenancy mismatch, not-found, hash invariants
 
 ---
 

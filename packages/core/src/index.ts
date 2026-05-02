@@ -85,3 +85,84 @@ export type {
   SandboxRuntimeKind,
   SandboxState,
 } from "./domain/sandbox.js";
+
+// Sacred provider interfaces.
+export type {
+  RunEngine,
+  RunEngineCancelFailure,
+  RunEngineEvent,
+  RunEngineResumeFailure,
+  RunEngineStartFailure,
+} from "./providers/run-engine.js";
+export type {
+  CreateSandboxFailure,
+  CreateSandboxInput,
+  DownloadFailure,
+  ExecFailure,
+  ExecResult,
+  SandboxProvider,
+  SandboxSnapshot,
+  SnapshotFailure,
+} from "./providers/sandbox-provider.js";
+export type {
+  AgentAdapter,
+  AgentCapabilities,
+  AgentEvent,
+  DispatchInput,
+} from "./providers/agent-adapter.js";
+export type { InvokeFailure, InvokeInput, ToolProvider } from "./providers/tool-provider.js";
+export type {
+  AuthProvider,
+  Membership,
+  ResolveSessionFailure,
+  Role,
+  Session,
+  SessionToken,
+} from "./providers/auth-provider.js";
+export type {
+  BillingProvider,
+  BudgetExceeded,
+  SpendQuery,
+  SpendSummary,
+  UsageEvent,
+  UsageEventKind,
+} from "./providers/billing-provider.js";
+export type {
+  GetResult,
+  PutInput,
+  SignedUrl,
+  SignFailure,
+  StorageFailure,
+  StorageProvider,
+  StoredArtifact,
+} from "./providers/storage-provider.js";
+export type {
+  Attrs,
+  AttrValue,
+  MetricInput,
+  Span,
+  SpanContext,
+  SpanInput,
+  TelemetryEventInput,
+  TelemetryProvider,
+} from "./providers/telemetry-provider.js";
+
+// Contract test suites — used by adapter packages to self-verify.
+export { runRunEngineContract } from "./providers/__contracts__/run-engine.contract.js";
+export { runSandboxProviderContract } from "./providers/__contracts__/sandbox-provider.contract.js";
+export { runAgentAdapterContract } from "./providers/__contracts__/agent-adapter.contract.js";
+export { runToolProviderContract } from "./providers/__contracts__/tool-provider.contract.js";
+export { runAuthProviderContract } from "./providers/__contracts__/auth-provider.contract.js";
+export { runBillingProviderContract } from "./providers/__contracts__/billing-provider.contract.js";
+export { runStorageProviderContract } from "./providers/__contracts__/storage-provider.contract.js";
+export { runTelemetryProviderContract } from "./providers/__contracts__/telemetry-provider.contract.js";
+
+// No-op / reference implementations — used as defaults and in tests.
+export { NoopRunEngine } from "./providers/__noop__/noop-run-engine.js";
+export { NoopSandboxProvider } from "./providers/__noop__/noop-sandbox-provider.js";
+export { NoopAgentAdapter } from "./providers/__noop__/noop-agent-adapter.js";
+export { NoopToolProvider } from "./providers/__noop__/noop-tool-provider.js";
+export { NoopAuthProvider } from "./providers/__noop__/noop-auth-provider.js";
+export { NoopBillingProvider } from "./providers/__noop__/noop-billing-provider.js";
+export { MemoryStorageProvider } from "./providers/__noop__/memory-storage-provider.js";
+export { StdoutTelemetryProvider } from "./providers/__noop__/stdout-telemetry-provider.js";
