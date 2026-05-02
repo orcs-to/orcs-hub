@@ -27,6 +27,8 @@ ALTER TABLE memberships         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE memberships         FORCE  ROW LEVEL SECURITY;
 ALTER TABLE missions            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE missions            FORCE  ROW LEVEL SECURITY;
+ALTER TABLE mission_github_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mission_github_links FORCE  ROW LEVEL SECURITY;
 ALTER TABLE mission_runs        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mission_runs        FORCE  ROW LEVEL SECURITY;
 ALTER TABLE checkpoints         ENABLE ROW LEVEL SECURITY;
@@ -61,6 +63,9 @@ CREATE POLICY tenant_isolation ON memberships
   USING (org_id = current_setting('orcs.org_id', true));
 
 CREATE POLICY tenant_isolation ON missions
+  USING (org_id = current_setting('orcs.org_id', true));
+
+CREATE POLICY tenant_isolation ON mission_github_links
   USING (org_id = current_setting('orcs.org_id', true));
 
 CREATE POLICY tenant_isolation ON mission_runs

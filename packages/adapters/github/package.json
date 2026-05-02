@@ -1,0 +1,35 @@
+{
+  "name": "@orcs-to/adapter-github",
+  "version": "0.0.0",
+  "private": false,
+  "description": "GitHub integration adapter for orcs: webhook-driven mission ingestion + Octokit-backed outbound helpers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@octokit/rest": "21.0.2",
+    "@octokit/webhooks": "13.4.1",
+    "@octokit/webhooks-methods": "5.1.1",
+    "@orcs-to/core": "workspace:*",
+    "@orcs-to/db": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

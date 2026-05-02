@@ -1,0 +1,21 @@
+{
+  "id": "github-adapter_20260502",
+  "title": "GitHub Adapter (Inbound Webhook + Outbound Helpers)",
+  "type": "feature",
+  "status": "in-progress",
+  "owner": "team-github",
+  "branch": "worktree-agent-abc608c45585ee354",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 3,
+  "current_task": "complete",
+  "phases": {
+    "total": 3,
+    "completed": 3
+  },
+  "tasks": {
+    "total": 17,
+    "completed": 17
+  },
+  "commits": []
+}
