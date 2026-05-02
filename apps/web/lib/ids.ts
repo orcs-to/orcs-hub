@@ -10,6 +10,7 @@
  */
 import type {
   ApprovalId,
+  ArtifactId,
   CheckpointId,
   ClanId,
   MissionId,
@@ -31,3 +32,4 @@ export const sandboxId = (v: string) => v as SandboxId;
 export const checkpointId = (v: string) => v as CheckpointId;
 export const approvalId = (v: string) => v as ApprovalId;
 export const receiptId = (v: string) => v as ReceiptId;
+export const artifactId = (v: string) => v as ArtifactId;
