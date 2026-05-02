@@ -19,10 +19,11 @@
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
     "ajv": "8.17.1",
-    "ajv-formats": "3.0.1"
+    "ajv-formats": "3.0.1",
+    "drizzle-orm": "0.38.3"
   },
   "devDependencies": {
-    "drizzle-orm": "0.38.3"
+    "zod": "3.25.76"
   },
   "engines": { "node": ">=22.0.0" },
   "publishConfig": { "access": "public" }
