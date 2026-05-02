@@ -20,7 +20,18 @@ import {
   fixtureReceipts,
   fixtureRunEvents,
 } from "./fixtures";
-import { missionId } from "./ids";
+import {
+  approvalId,
+  artifactId,
+  checkpointId,
+  missionId,
+  missionRunId,
+  orgId,
+  receiptId,
+  sandboxId,
+  userId,
+} from "./ids";
+import { getSessionToken } from "./session";
 
 /**
  * Minimal request shape for the Command view. Mirrors the subset of
@@ -35,9 +46,9 @@ export type CreateMissionInput = {
 };
 
 /**
- * The contract the UI consumes. Both `MockApiClient` and the future
- * `FetchApiClient` produce identical types — every type comes from
- * `@orcs-to/core`, so swapping clients is a one-line change.
+ * The contract the UI consumes. Both `MockApiClient` and `FetchApiClient`
+ * produce identical types — every type comes from `@orcs-to/core`, so
+ * swapping clients is a one-line change.
  */
 export interface ApiClient {
   me(): Promise<FixtureMe>;
@@ -180,60 +191,367 @@ export class MockApiClient implements ApiClient {
 }
 
 /**
- * Stub HTTP client. The real surface lives in `apps/api`. Wiring is a
- * future track — methods throw to surface accidental "real API" calls
- * during the v0 mock-only phase.
+ * Wire shapes returned by `apps/api`. Keep these tight to what the
+ * client actually consumes. Source of truth: `apps/api/src/schemas.ts`
+ * and `apps/api/src/loaders.ts`. We deliberately re-declare the subset
+ * here instead of importing from `@orcs-to/api` to keep the browser
+ * bundle free of Hono/Drizzle.
+ */
+type WireMission = {
+  readonly id: string;
+  readonly orgId: string;
+  readonly title: string;
+  readonly objective: string;
+  readonly context: string;
+  readonly constraints: readonly string[];
+  readonly definitionOfDone: readonly string[];
+  readonly owner: string;
+  readonly assignee: Mission["assignee"];
+  readonly riskLevel: Mission["riskLevel"];
+  readonly budget: Mission["budget"];
+  readonly deadline: string | null;
+  readonly approvalPolicy: Mission["approvalPolicy"];
+  readonly status: Mission["status"];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+
+type WireMissionRun = {
+  readonly id: string;
+  readonly missionId: string;
+  readonly attempt: number;
+  readonly status: MissionRun["status"];
+  readonly sandboxId: string | null;
+  readonly checkpointId: string | null;
+  readonly receiptId: string | null;
+  readonly error: { code: string; message: string; stack?: string } | null;
+  readonly cancelReason: string | null;
+  readonly startedAt: string;
+  readonly endedAt: string | null;
+};
+
+type WireCheckpoint = {
+  readonly id: string;
+  readonly missionRunId: string;
+  readonly reason: Checkpoint["reason"];
+  readonly summary: string;
+  readonly evidence: readonly Checkpoint["evidence"][number][];
+  readonly requiredReviewer: string;
+  readonly outcome: Checkpoint["outcome"];
+  readonly resolvedAt: string | null;
+  readonly createdAt: string;
+};
+
+type WireReceipt = {
+  readonly id: string;
+  readonly orgId: string;
+  readonly missionId: string;
+  readonly missionRunId: string;
+  readonly plan: readonly string[];
+  readonly actions: readonly {
+    readonly kind: Receipt["actions"][number]["kind"];
+    readonly summary: string;
+    readonly at: string;
+    readonly ref?: string;
+  }[];
+  readonly artifactIds: readonly string[];
+  readonly approvalIds: readonly string[];
+  readonly costs: Receipt["costs"];
+  readonly risks: readonly string[];
+  readonly finalAnswer: string;
+  readonly authoredBy: string;
+  readonly createdAt: string;
+};
+
+const wireToMission = (w: WireMission): Mission => ({
+  id: missionId(w.id),
+  orgId: orgId(w.orgId),
+  title: w.title,
+  objective: w.objective,
+  context: w.context,
+  constraints: w.constraints,
+  definitionOfDone: w.definitionOfDone,
+  owner: userId(w.owner),
+  assignee: w.assignee,
+  riskLevel: w.riskLevel,
+  budget: w.budget,
+  deadline: w.deadline ? new Date(w.deadline) : null,
+  approvalPolicy: w.approvalPolicy,
+  status: w.status,
+  createdAt: new Date(w.createdAt),
+  updatedAt: new Date(w.updatedAt),
+});
+
+const wireToMissionRun = (w: WireMissionRun): MissionRun => {
+  const base = {
+    id: missionRunId(w.id),
+    missionId: missionId(w.missionId),
+    attempt: w.attempt,
+    startedAt: new Date(w.startedAt),
+  };
+  switch (w.status) {
+    case "queued":
+      return { ...base, status: "queued" };
+    case "running":
+      return { ...base, status: "running", sandboxId: sandboxId(w.sandboxId ?? "") };
+    case "checkpointed":
+      return {
+        ...base,
+        status: "checkpointed",
+        sandboxId: sandboxId(w.sandboxId ?? ""),
+        checkpointId: checkpointId(w.checkpointId ?? ""),
+      };
+    case "succeeded":
+      return {
+        ...base,
+        status: "succeeded",
+        receiptId: receiptId(w.receiptId ?? ""),
+        endedAt: new Date(w.endedAt ?? w.startedAt),
+      };
+    case "failed":
+      return {
+        ...base,
+        status: "failed",
+        error: w.error ?? { code: "unknown", message: "unknown" },
+        endedAt: new Date(w.endedAt ?? w.startedAt),
+      };
+    case "cancelled":
+      return {
+        ...base,
+        status: "cancelled",
+        reason: w.cancelReason ?? "cancelled",
+        endedAt: new Date(w.endedAt ?? w.startedAt),
+      };
+  }
+};
+
+const wireToCheckpoint = (w: WireCheckpoint): Checkpoint => ({
+  id: checkpointId(w.id),
+  missionRunId: missionRunId(w.missionRunId),
+  reason: w.reason,
+  summary: w.summary,
+  evidence: w.evidence,
+  requiredReviewer:
+    w.requiredReviewer === "any-org-member" ? "any-org-member" : userId(w.requiredReviewer),
+  outcome: w.outcome,
+  createdAt: new Date(w.createdAt),
+  resolvedAt: w.resolvedAt ? new Date(w.resolvedAt) : null,
+});
+
+const wireToReceipt = (w: WireReceipt): Receipt => ({
+  id: receiptId(w.id),
+  orgId: orgId(w.orgId),
+  missionId: missionId(w.missionId),
+  missionRunId: missionRunId(w.missionRunId),
+  plan: w.plan,
+  actions: w.actions.map((a) =>
+    a.ref !== undefined
+      ? { kind: a.kind, summary: a.summary, at: new Date(a.at), ref: a.ref }
+      : { kind: a.kind, summary: a.summary, at: new Date(a.at) },
+  ),
+  artifactIds: w.artifactIds.map((id) => artifactId(id)),
+  approvalIds: w.approvalIds.map((id) => approvalId(id)),
+  costs: w.costs,
+  risks: w.risks,
+  finalAnswer: w.finalAnswer,
+  authoredBy: w.authoredBy === "system" ? "system" : userId(w.authoredBy),
+  createdAt: new Date(w.createdAt),
+});
+
+const DEFAULT_BUDGET: Mission["budget"] = {
+  maxSpendUsd: 5,
+  maxSandboxSeconds: 1800,
+  maxToolCalls: 50,
+  maxWallClockSeconds: 1800,
+} as const;
+
+/**
+ * Real HTTP client. Talks to `apps/api` over fetch. Sends
+ * `Authorization: Bearer <token>` from `getSessionToken()`. Wire
+ * conversions (ISO date strings → `Date`, plain strings → branded IDs)
+ * live in this file so view code keeps consuming domain types.
+ *
+ * v0 caveats:
+ *   - No retry / backoff. Network errors propagate to the caller.
+ *   - `listClans`, `listOrcs`, `listReceipts`, `listApprovals`,
+ *     `listRunEvents` fall back to fixtures because the API does not
+ *     yet expose those routes (tracked in spec out-of-scope).
+ *   - `createMission` synthesizes the required-by-API fields
+ *     (`riskLevel`, `budget`, `definitionOfDone`, `approvalPolicy`)
+ *     from sane defaults so the Command view's single textarea ships
+ *     a draft mission.
  */
 export class FetchApiClient implements ApiClient {
-  constructor(private readonly baseUrl: string) {}
+  private readonly baseUrl: string;
+  private readonly tokenSource: () => string | null;
 
-  private notImplemented(method: string): never {
-    throw new Error(
-      `FetchApiClient.${method} is not implemented yet (baseUrl=${this.baseUrl}). Set NEXT_PUBLIC_USE_MOCK_API=1 or wait for the api-integration track.`,
+  constructor(
+    baseUrl: string,
+    options?: {
+      readonly getToken?: () => string | null;
+    },
+  ) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.tokenSource = options?.getToken ?? getSessionToken;
+  }
+
+  async me(): Promise<FixtureMe> {
+    const wire = await this.request<{
+      readonly userId: string;
+      readonly orgId: string;
+      readonly expiresAt: string;
+    }>("GET", "/me");
+    return {
+      userId: wire.userId,
+      email: "",
+      orgId: wire.orgId,
+      orgName: "",
+    };
+  }
+
+  async listMissions(): Promise<readonly Mission[]> {
+    const wire = await this.request<{
+      readonly items: readonly WireMission[];
+      readonly total: number;
+      readonly limit: number;
+      readonly offset: number;
+    }>("GET", "/missions");
+    return wire.items.map(wireToMission);
+  }
+
+  async getMission(id: string): Promise<Mission | null> {
+    const wire = await this.request<WireMission | null>(
+      "GET",
+      `/missions/${encodeURIComponent(id)}`,
+      { allow404: true },
+    );
+    return wire ? wireToMission(wire) : null;
+  }
+
+  async createMission(input: CreateMissionInput): Promise<Mission> {
+    const body = {
+      title: input.title,
+      objective: input.objective,
+      context: input.context ?? "",
+      constraints: [],
+      definitionOfDone: [input.objective.slice(0, 200)],
+      riskLevel: "low" as const,
+      budget: DEFAULT_BUDGET,
+      approvalPolicy: { kind: "auto" as const },
+    };
+    const wire = await this.request<WireMission>("POST", "/missions", { body });
+    return wireToMission(wire);
+  }
+
+  async listMissionRuns(id: string): Promise<readonly MissionRun[]> {
+    const wire = await this.request<{ readonly items: readonly WireMissionRun[] }>(
+      "GET",
+      `/missions/${encodeURIComponent(id)}/runs`,
+    );
+    return wire.items.map(wireToMissionRun);
+  }
+
+  async listCheckpoints(id: string): Promise<readonly Checkpoint[]> {
+    const wire = await this.request<{ readonly items: readonly WireCheckpoint[] }>(
+      "GET",
+      `/missions/${encodeURIComponent(id)}/checkpoints`,
+    );
+    return wire.items.map(wireToCheckpoint);
+  }
+
+  // No `/missions/:id/approvals` route on the API yet. Fall back to the
+  // deterministic fixture so the mission detail view still renders.
+  async listApprovals(id: string): Promise<readonly Approval[]> {
+    return fixtureApprovals[id] ?? [];
+  }
+
+  // Same: live event streaming is a future track. Spec out-of-scope.
+  async listRunEvents(id: string): Promise<readonly RunEngineEvent[]> {
+    return fixtureRunEvents[id] ?? [];
+  }
+
+  async getReceipt(id: string): Promise<Receipt | null> {
+    const wire = await this.request<WireReceipt | null>(
+      "GET",
+      `/missions/${encodeURIComponent(id)}/receipt`,
+      { allow404: true },
+    );
+    return wire ? wireToReceipt(wire) : null;
+  }
+
+  async approveCheckpoint(cpId: string, note?: string): Promise<void> {
+    await this.request<unknown>(
+      "POST",
+      `/checkpoints/${encodeURIComponent(cpId)}/approve`,
+      note !== undefined ? { body: { note } } : { body: {} },
     );
   }
 
-  me() {
-    return this.notImplemented("me");
+  async rejectCheckpoint(cpId: string, note?: string): Promise<void> {
+    await this.request<unknown>(
+      "POST",
+      `/checkpoints/${encodeURIComponent(cpId)}/reject`,
+      note !== undefined ? { body: { note } } : { body: {} },
+    );
   }
-  listMissions() {
-    return this.notImplemented("listMissions");
+
+  // No `/clans`, `/orcs`, `/receipts` (list) routes on the API. Static
+  // fixtures keep the Clans + Receipts views functional. A future track
+  // adds the read endpoints.
+  async listClans(): Promise<readonly Clan[]> {
+    return fixtureClans;
   }
-  getMission(_id: string) {
-    return this.notImplemented("getMission");
+
+  async listOrcs(): Promise<readonly Orc[]> {
+    return fixtureOrcs;
   }
-  createMission(_input: CreateMissionInput) {
-    return this.notImplemented("createMission");
+
+  async listReceipts(): Promise<readonly Receipt[]> {
+    return Object.values(fixtureReceipts);
   }
-  listMissionRuns(_id: string) {
-    return this.notImplemented("listMissionRuns");
-  }
-  listCheckpoints(_id: string) {
-    return this.notImplemented("listCheckpoints");
-  }
-  listApprovals(_id: string) {
-    return this.notImplemented("listApprovals");
-  }
-  listRunEvents(_id: string) {
-    return this.notImplemented("listRunEvents");
-  }
-  getReceipt(_id: string) {
-    return this.notImplemented("getReceipt");
-  }
-  approveCheckpoint(_id: string, _note?: string) {
-    return this.notImplemented("approveCheckpoint");
-  }
-  rejectCheckpoint(_id: string, _note?: string) {
-    return this.notImplemented("rejectCheckpoint");
-  }
-  listClans() {
-    return this.notImplemented("listClans");
-  }
-  listOrcs() {
-    return this.notImplemented("listOrcs");
-  }
-  listReceipts() {
-    return this.notImplemented("listReceipts");
+
+  private async request<T>(
+    method: string,
+    path: string,
+    options?: {
+      readonly body?: unknown;
+      readonly allow404?: boolean;
+    },
+  ): Promise<T> {
+    const url = `${this.baseUrl}${path}`;
+    const headers: Record<string, string> = {};
+    const token = this.tokenSource();
+    if (token !== null && token.length > 0) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+    if (options?.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
+    const init: RequestInit = {
+      method,
+      headers,
+      credentials: "include",
+    };
+    if (options?.body !== undefined) {
+      init.body = JSON.stringify(options.body);
+    }
+    const res = await fetch(url, init);
+    if (res.status === 404 && options?.allow404 === true) {
+      return null as T;
+    }
+    if (!res.ok) {
+      const snippet = await res
+        .text()
+        .then((t) => t.slice(0, 200))
+        .catch(() => "");
+      throw new Error(
+        `FetchApiClient: ${method} ${path} failed: ${res.status} ${res.statusText} ${snippet}`.trim(),
+      );
+    }
+    if (res.status === 204) {
+      return undefined as T;
+    }
+    return (await res.json()) as T;
   }
 }
 
@@ -242,16 +560,17 @@ let cachedClient: ApiClient | undefined;
 /**
  * Returns the singleton client for the current process. Honors:
  *   NEXT_PUBLIC_USE_MOCK_API=1  → always mock (default).
- *   NEXT_PUBLIC_USE_MOCK_API=0  → fetch (requires NEXT_PUBLIC_API_URL).
+ *   NEXT_PUBLIC_USE_MOCK_API=0  → fetch (uses NEXT_PUBLIC_API_URL,
+ *                                  defaulting to http://localhost:3001).
  */
 export function apiClient(): ApiClient {
   if (cachedClient) return cachedClient;
   const useMock = process.env["NEXT_PUBLIC_USE_MOCK_API"] !== "0";
-  const apiUrl = process.env["NEXT_PUBLIC_API_URL"];
-  if (!useMock && apiUrl) {
-    cachedClient = new FetchApiClient(apiUrl);
-  } else {
+  if (useMock) {
     cachedClient = new MockApiClient();
+  } else {
+    const apiUrl = process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:3001";
+    cachedClient = new FetchApiClient(apiUrl);
   }
   return cachedClient;
 }
