@@ -27,6 +27,8 @@ importers:
         specifier: 2.1.8
         version: 2.1.8
 
+  packages/core: {}
+
 packages:
 
   '@babel/runtime@7.29.2':

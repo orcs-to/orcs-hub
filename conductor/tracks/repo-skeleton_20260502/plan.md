@@ -48,26 +48,26 @@ Lock the vocabulary. This is where `Mission`, `Receipt`, etc. become real types 
 
 ### Tasks
 
-- [ ] Task 2.1: Scaffold `packages/core` (`package.json`, `tsconfig.json` extending base, `src/index.ts` as single public entry, no barrel files inside)
-- [ ] Task 2.2: Author `packages/core/src/types/branded.ts` — branded ID helpers + concrete types (`MissionId`, `MissionRunId`, `OrcId`, `ClanId`, `SkillId`, `ToolId`, `SandboxId`, `CheckpointId`, `ReceiptId`, `OrgId`, `UserId`, `ArtifactId`)
-- [ ] Task 2.3: Author `packages/core/src/types/result.ts` — `Result<T, E>` type + `ok()`, `err()`, `isOk()`, `isErr()` helpers + tests
-- [ ] Task 2.4: Author `packages/core/src/errors.ts` — base `OrcsError` class + domain errors (`MissionNotFoundError`, `BudgetExceededError`, `CheckpointPendingError`, `PolicyViolationError`, `SandboxAllocationError`)
-- [ ] Task 2.5: Write tests for branded IDs (compile-time prevention of cross-type assignment via `expectTypeOf` from Vitest)
-- [ ] Task 2.6: Author `packages/core/src/domain/mission.ts` — `Mission`, `MissionStatus` (discriminated union), `RiskLevel`, `Budget`, `ApprovalPolicy` types
-- [ ] Task 2.7: Author `packages/core/src/domain/mission-run.ts` — `MissionRun` discriminated union (`queued | running | checkpointed | succeeded | failed`), event types
-- [ ] Task 2.8: Author `packages/core/src/domain/checkpoint.ts` — `Checkpoint`, `CheckpointOutcome` (`pending | approved | rejected | edited | escalated`), `Approval`
-- [ ] Task 2.9: Author `packages/core/src/domain/receipt.ts` — `Receipt` with required slots (plan, actions, toolCalls, artifacts, approvals, tests, evals, costs, risks, finalAnswer)
-- [ ] Task 2.10: Author `packages/core/src/domain/orc.ts`, `clan.ts`, `skill.ts`, `tool.ts`, `sandbox.ts` — supporting domain types
-- [ ] Task 2.11: Author tests verifying each discriminated union exhausts via TypeScript `never` checks
-- [ ] Task 2.12: Wire `packages/core/src/index.ts` to export the public surface (named exports only)
+- [x] Task 2.1: Scaffold `packages/core` (`package.json`, `tsconfig.json` extending base, `tsconfig.build.json` for emitted dist, `vitest.config.ts`, `src/index.ts` as single public entry)
+- [x] Task 2.2: Author `packages/core/src/types/branded.ts` — branded ID helpers + 19 concrete ID types
+- [x] Task 2.3: Author `packages/core/src/types/result.ts` — `Result<T, E>` + `ok`, `err`, `isOk`, `isErr`, `unwrap`, `mapOk`, `mapErr` + 10 tests
+- [x] Task 2.4: Author `packages/core/src/errors.ts` — `OrcsError` base + 9 domain errors (Mission/Budget/Checkpoint/Policy/Sandbox×2/Tool/Permission/Tenancy)
+- [x] Task 2.5: Tests for branded IDs (cross-type assignment fails compilation; verified via `@ts-expect-error` + `expectTypeOf`)
+- [x] Task 2.6: Author `packages/core/src/domain/mission.ts` — `Mission`, `MissionStatus`, `RiskLevel`, `Budget`, `ApprovalPolicy`, `Assignee`
+- [x] Task 2.7: Author `packages/core/src/domain/mission-run.ts` — `MissionRun` discriminated union (queued/running/checkpointed/succeeded/failed/cancelled)
+- [x] Task 2.8: Author `packages/core/src/domain/checkpoint.ts` — `Checkpoint`, `CheckpointOutcome`, `CheckpointReason`, `Evidence`, `Approval`
+- [x] Task 2.9: Author `packages/core/src/domain/receipt.ts` — `Receipt` with all required slots, `CostBreakdown`, `ReceiptAction`
+- [x] Task 2.10: Author `orc.ts`, `clan.ts`, `skill.ts`, `tool.ts`, `sandbox.ts` — supporting domain types
+- [x] Task 2.11: Author `unions.test.ts` — exhaustive-union tests via `never` matcher for `MissionStatus`, `MissionRun["status"]`, `CheckpointOutcome`, `Assignee`
+- [x] Task 2.12: Wire `packages/core/src/index.ts` to export the public surface (named exports only)
 
 ### Verification
 
-- [ ] `pnpm --filter @orcs-to/core test` passes
-- [ ] `pnpm --filter @orcs-to/core typecheck` passes
-- [ ] Cross-type assignment of branded IDs fails to compile (sanity test in `branded.test-d.ts`)
-- [ ] All discriminated unions are exhaustive (compiler enforces)
-- [ ] Public API surface review: every exported name from `packages/core` matches a primitive in `product.md`
+- [x] `pnpm --filter @orcs-to/core test` passes (42/42 tests, including 4 type-check suites)
+- [x] `pnpm --filter @orcs-to/core typecheck` passes
+- [x] Cross-type assignment of branded IDs fails to compile (verified via `@ts-expect-error` lines)
+- [x] All discriminated unions are exhaustive (`never` matcher covers `MissionStatus`, `MissionRun["status"]`, `CheckpointOutcome`, `Assignee`)
+- [x] Public API surface review: `packages/core/src/index.ts` exports only the canonical primitives — Mission, Orc, Clan, Skill, Tool, Sandbox, Checkpoint, Receipt + supporting types/utilities
 
 ---
 

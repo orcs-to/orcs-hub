@@ -15,5 +15,7 @@
     "total": 57,
     "completed": 11
   },
-  "commits": []
+  "commits": [
+    "62af1d1: chore: bootstrap monorepo foundation (repo-skeleton_20260502)"
+  ]
 }
