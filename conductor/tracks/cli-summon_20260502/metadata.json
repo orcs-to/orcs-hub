@@ -1,0 +1,19 @@
+{
+  "id": "cli-summon_20260502",
+  "title": "orcs summon — one-command local stack",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "1.1",
+  "phases": {
+    "total": 5,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 18,
+    "completed": 0
+  },
+  "commits": []
+}
