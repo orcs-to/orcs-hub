@@ -2,20 +2,25 @@
   "id": "telemetry-otel_20260502",
   "title": "OpenTelemetry TelemetryProvider Adapter",
   "type": "feature",
-  "status": "in-progress",
+  "status": "complete",
   "owner": "team-otel",
   "branch": "worktree-agent-abe4549988e696075",
   "created": "2026-05-02T00:00:00Z",
   "updated": "2026-05-03T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "1.1",
+  "current_phase": 3,
+  "current_task": "complete",
   "phases": {
     "total": 3,
-    "completed": 0
+    "completed": 3
   },
   "tasks": {
     "total": 14,
-    "completed": 0
+    "completed": 14
   },
-  "commits": []
+  "commits": [
+    "eb637bf",
+    "366dfa9",
+    "9d15ca4",
+    "937a441"
+  ]
 }
