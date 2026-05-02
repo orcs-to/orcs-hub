@@ -2,18 +2,23 @@
   "id": "cli-summon_20260502",
   "title": "orcs summon — one-command local stack",
   "type": "feature",
-  "status": "active",
+  "status": "verifying",
   "created": "2026-05-02T00:00:00Z",
   "updated": "2026-05-02T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "1.1",
+  "current_phase": 5,
+  "current_task": "complete",
   "phases": {
     "total": 5,
-    "completed": 0
+    "completed": 5
   },
   "tasks": {
     "total": 18,
-    "completed": 0
+    "completed": 18
   },
-  "commits": []
+  "commits": [
+    "chore(cli): scaffold cli-summon track + add execa/open/js-yaml/picocolors deps (cli-summon_20260502)",
+    "feat(cli): preflight + compose generator + docker-cli wrapper + browser opener (cli-summon_20260502)",
+    "feat(cli): summon/down/status commands + program wiring (cli-summon_20260502)",
+    "feat(infra): multi-stage Dockerfiles for web/api/worker + workspace .dockerignore (cli-summon_20260502)"
+  ]
 }

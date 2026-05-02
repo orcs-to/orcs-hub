@@ -18,6 +18,24 @@ Early development. Building toward v0.1 — the killer demo: GitHub issue → or
 
 ## Quickstart
 
+The headline path: one command brings up the whole stack — postgres, temporal, minio, jaeger, web, api, worker — runs migrations, creates a default user, and opens the UI.
+
+```bash
+npx @orcs-to/orcs summon --yes
+```
+
+Requires Docker. The CLI auto-detects whether it is running inside the orcs-hub workspace; if so it builds the `web/api/worker` images locally from this checkout, otherwise it pulls `ghcr.io/orcs-to/{web,api,worker}:0.1.0` (the registry tags are TODO until the v0.1 release ships, so the registry-pull path requires a published release).
+
+Other commands:
+
+```bash
+npx @orcs-to/orcs status         # health table for every container
+npx @orcs-to/orcs down           # stop the stack (volumes preserved)
+npx @orcs-to/orcs down --volumes # stop + wipe data
+```
+
+### Working on orcs itself
+
 ```bash
 pnpm install
 pnpm verify   # typecheck + lint + test

@@ -2,7 +2,7 @@
 
 **ID:** cli-summon_20260502
 **Type:** Feature
-**Status:** Active
+**Status:** Verifying
 
 ## Documents
 
@@ -12,8 +12,8 @@
 
 ## Progress
 
-- Phases: 0/5 complete
-- Tasks: 0/18 complete
+- Phases: 5/5 complete
+- Tasks: 18/18 complete
 
 ## Quick Links
 
