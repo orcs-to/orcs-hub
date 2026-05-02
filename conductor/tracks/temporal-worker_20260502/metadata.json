@@ -15,5 +15,9 @@
     "total": 13,
     "completed": 13
   },
-  "commits": []
+  "commits": [
+    "fa67a01: chore(worker): scaffold temporal-worker track + dev compose + temporal SDK deps (temporal-worker_20260502)",
+    "992dd98: feat(worker): mission workflow + activities + mission_runs persistence (temporal-worker_20260502)",
+    "574da49: feat(worker): TemporalRunEngine + worker bootstrap + contract suite (temporal-worker_20260502)"
+  ]
 }
