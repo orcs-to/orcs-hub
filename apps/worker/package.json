@@ -20,8 +20,17 @@
     "@temporalio/workflow": "1.11.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.20.0",
+    "@orcs-to/adapter-docker": "workspace:*",
+    "@orcs-to/adapter-mcp": "workspace:*",
+    "@orcs-to/auth": "workspace:*",
     "@temporalio/testing": "1.11.7",
-    "tsx": "4.19.2"
+    "@testcontainers/postgresql": "10.16.0",
+    "drizzle-orm": "0.38.3",
+    "postgres": "3.4.5",
+    "testcontainers": "10.16.0",
+    "tsx": "4.19.2",
+    "zod": "3.25.76"
   },
   "engines": { "node": ">=22.0.0" }
 }

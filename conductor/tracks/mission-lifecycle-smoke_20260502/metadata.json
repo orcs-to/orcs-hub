@@ -1,0 +1,19 @@
+{
+  "id": "mission-lifecycle-smoke_20260502",
+  "title": "Mission Lifecycle Integration Smoke Test",
+  "type": "test",
+  "status": "in_progress",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 2,
+  "current_task": "complete",
+  "phases": {
+    "total": 2,
+    "completed": 2
+  },
+  "tasks": {
+    "total": 10,
+    "completed": 10
+  },
+  "commits": []
+}

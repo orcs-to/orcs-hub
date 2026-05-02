@@ -107,12 +107,39 @@ importers:
         specifier: 1.11.7
         version: 1.11.7
     devDependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.20.0
+        version: 1.20.0
+      '@orcs-to/adapter-docker':
+        specifier: workspace:*
+        version: link:../../packages/adapters/docker
+      '@orcs-to/adapter-mcp':
+        specifier: workspace:*
+        version: link:../../packages/adapters/mcp
+      '@orcs-to/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@temporalio/testing':
         specifier: 1.11.7
         version: 1.11.7(tslib@2.8.1)
+      '@testcontainers/postgresql':
+        specifier: 10.16.0
+        version: 10.16.0
+      drizzle-orm:
+        specifier: 0.38.3
+        version: 0.38.3(@types/react@19.0.2)(kysely@0.28.16)(postgres@3.4.5)(react@19.0.0)
+      postgres:
+        specifier: 3.4.5
+        version: 3.4.5
+      testcontainers:
+        specifier: 10.16.0
+        version: 10.16.0
       tsx:
         specifier: 4.19.2
         version: 4.19.2
+      zod:
+        specifier: 3.25.76
+        version: 3.25.76
 
   packages/adapters/docker:
     dependencies:
