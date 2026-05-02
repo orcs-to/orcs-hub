@@ -1,0 +1,19 @@
+{
+  "id": "mcp-tool-provider_20260502",
+  "title": "MCP-backed ToolProvider",
+  "type": "feature",
+  "status": "in-progress",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "1.1",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 16,
+    "completed": 0
+  },
+  "commits": []
+}

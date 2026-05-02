@@ -14,7 +14,16 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
-  "dependencies": { "@orcs-to/core": "workspace:*" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.20.0",
+    "@orcs-to/core": "workspace:*",
+    "@orcs-to/db": "workspace:*",
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "drizzle-orm": "0.38.3"
+  },
   "engines": { "node": ">=22.0.0" },
   "publishConfig": { "access": "public" }
 }
