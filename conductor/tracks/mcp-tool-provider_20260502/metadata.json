@@ -1,0 +1,23 @@
+{
+  "id": "mcp-tool-provider_20260502",
+  "title": "MCP-backed ToolProvider",
+  "type": "feature",
+  "status": "closed",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 3,
+  "current_task": "complete",
+  "phases": {
+    "total": 3,
+    "completed": 3
+  },
+  "tasks": {
+    "total": 16,
+    "completed": 16
+  },
+  "commits": [
+    "557170e: chore(adapter/mcp): scaffold mcp-tool-provider track and wire deps (mcp-tool-provider_20260502)",
+    "3fbd4d2: feat(adapter/mcp): McpToolProvider with schema validation, client registry, contract self-test (mcp-tool-provider_20260502)",
+    "cc1270e: test(adapter/mcp): in-process integration coverage and changeset (mcp-tool-provider_20260502)"
+  ]
+}
