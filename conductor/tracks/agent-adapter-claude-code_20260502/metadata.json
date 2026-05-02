@@ -15,5 +15,9 @@
     "total": 15,
     "completed": 15
   },
-  "commits": []
+  "commits": [
+    "cb4a7c8: chore(adapter/claude-code): scaffold agent-adapter-claude-code track and wire deps (agent-adapter-claude-code_20260502)",
+    "d035c95: feat(adapter/claude-code): ClaudeCodeAgentAdapter with event mapping and contract self-test (agent-adapter-claude-code_20260502)",
+    "00338f3: test(adapter/claude-code): live SDK integration test gated by ANTHROPIC_API_KEY and changeset (agent-adapter-claude-code_20260502)"
+  ]
 }
