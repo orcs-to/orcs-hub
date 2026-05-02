@@ -30,7 +30,7 @@ orcs-hub/
   apps/
     web/          # Next.js control plane UI
     api/          # Hono API
-    worker/       # Temporal worker
+    worker/       # Temporal worker — see apps/worker/README.md for dev server + run instructions
     cli/          # npx @orcs-to/orcs
 
   packages/
