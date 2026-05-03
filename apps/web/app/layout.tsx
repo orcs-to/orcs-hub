@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SignOutButton } from "../components/sign-out-button";
 import { strings } from "../lib/strings";
 import "./globals.css";
 
@@ -33,6 +34,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/receipts" className="topnav-link">
                 {strings.nav.receipts}
               </Link>
+              <span className="ml-2 border-l border-ink-200 pl-2">
+                <SignOutButton />
+              </span>
             </div>
           </nav>
         </header>
