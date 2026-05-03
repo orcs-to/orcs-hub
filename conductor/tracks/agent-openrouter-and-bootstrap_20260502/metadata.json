@@ -2,18 +2,22 @@
   "id": "agent-openrouter-and-bootstrap_20260502",
   "title": "OpenRouter AgentAdapter + env-driven worker bootstrap",
   "type": "feature",
-  "status": "in_progress",
+  "status": "closed",
   "created": "2026-05-02T00:00:00Z",
   "updated": "2026-05-02T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "1.1",
+  "current_phase": 3,
+  "current_task": "complete",
   "phases": {
     "total": 3,
-    "completed": 0
+    "completed": 3
   },
   "tasks": {
     "total": 20,
-    "completed": 0
+    "completed": 20
   },
-  "commits": []
+  "commits": [
+    "a89ac92: chore(adapter/openrouter): scaffold openrouter adapter package and track docs (agent-openrouter-and-bootstrap_20260502)",
+    "84ceb8b: feat(adapter/openrouter): OpenRouterAgentAdapter with reasoning + tool-call streaming and contract self-test (agent-openrouter-and-bootstrap_20260502)",
+    "0ab051b: feat(worker): env-driven defaultProviders selecting real adapters via ORCS_AGENT_RUNTIME / ORCS_STORAGE / ORCS_TELEMETRY (agent-openrouter-and-bootstrap_20260502)"
+  ]
 }

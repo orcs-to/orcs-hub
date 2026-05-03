@@ -12,10 +12,14 @@ import { ORCS_TASK_QUEUE } from "./types.js";
  * Cloud, and CI without code changes.
  *
  * Env:
- *   ORCS_TEMPORAL_ADDRESS  — gRPC address of the Temporal frontend
+ *   ORCS_TEMPORAL_ADDRESS   — gRPC address of the Temporal frontend
  *   ORCS_TEMPORAL_NAMESPACE — Temporal namespace (defaults to `default`)
- *   ORCS_DATABASE_URL      — Postgres connection string
- *   ORCS_TASK_QUEUE        — Override the default task queue name
+ *   ORCS_DATABASE_URL       — Postgres connection string
+ *   ORCS_TASK_QUEUE         — Override the default task queue name
+ *   ORCS_AGENT_RUNTIME      — `noop` | `claude-code` | `openrouter`
+ *   ORCS_STORAGE            — `memory` | `minio`
+ *   ORCS_TELEMETRY          — `stdout` | `otel`
+ *   See `providers-from-env.ts` for the per-runtime env keys.
  */
 const main = async (): Promise<void> => {
   const address = process.env["ORCS_TEMPORAL_ADDRESS"] ?? "127.0.0.1:7233";
