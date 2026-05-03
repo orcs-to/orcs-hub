@@ -34,6 +34,14 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/adapters/storage-minio"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": ["orcs", "adapter", "storage", "minio", "s3", "object-storage", "agents"],
   "publishConfig": {
     "access": "public"
   }

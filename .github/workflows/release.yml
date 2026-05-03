@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
 
+# Never cancel an in-flight release run — we don't want to interrupt a publish.
 concurrency:
   group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -14,11 +16,16 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # id-token reserved for future npm Trusted Publishing migration once
+      # pnpm + npm support it cleanly. See RELEASING.md → "Trusted Publishing".
       id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
+          # Full history so Changesets can compute changelogs and create tags.
           fetch-depth: 0
+          # Use a token that allows pushing the version PR + tags back to the repo.
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: pnpm/action-setup@v4
         with:
@@ -36,13 +43,36 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Create release PR or publish
+      # Two-phase Changesets flow:
+      #   1. If there are pending changesets, open / update a "Version Packages" PR.
+      #   2. When that PR is merged into main, the next run of this workflow
+      #      finds no pending changesets and instead invokes `pnpm release`,
+      #      which runs `changeset publish` — bumps versions, creates git
+      #      tags `vX.Y.Z` per package, and publishes to npm. The tag push
+      #      is what kicks off `.github/workflows/images.yml`.
+      - name: Create release PR or publish to npm
+        id: changesets
         uses: changesets/action@v1
         with:
-          publish: pnpm release
           version: pnpm changeset version
-          commit: "chore: release"
-          title: "chore: release"
+          publish: pnpm release
+          commit: "chore(release): version packages"
+          title: "chore(release): version packages"
+          createGithubReleases: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Forwarded so npm CLI inside `changeset publish` authenticates correctly.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Summarise outcome
+        if: always()
+        run: |
+          if [ "${{ steps.changesets.outputs.published }}" = "true" ]; then
+            echo "Published packages:"
+            echo "${{ steps.changesets.outputs.publishedPackages }}"
+          elif [ -n "${{ steps.changesets.outputs.pullRequestNumber }}" ]; then
+            echo "Opened/updated release PR #${{ steps.changesets.outputs.pullRequestNumber }}"
+          else
+            echo "No changesets to release."
+          fi
