@@ -67,11 +67,17 @@ export const bootstrapDefaultUser = async (
     return ok({ email: input.email, password, alreadyExisted: false });
   }
 
-  // Better Auth surfaces "user already exists" with a 4xx and a JSON body
-  // that includes a stable error code. Treat that as success so re-runs
-  // of `summon` do not blow up.
+  // Better Auth surfaces "user already exists" via several shapes
+  // depending on version: HTTP 400 with `USER_ALREADY_EXISTS` in the
+  // body, HTTP 409, or HTTP 422 with `already.*exist` in the body.
+  // Treat all of them as success so re-runs of `summon` do not blow up.
   const body = await response.text();
-  if (response.status === 422 || /already.*exist/i.test(body)) {
+  const isAlreadyExists =
+    response.status === 409 ||
+    response.status === 422 ||
+    (response.status === 400 && /user.?already.?exists?|already.*exist/i.test(body)) ||
+    /already.*exist|user.?already.?exists?/i.test(body);
+  if (isAlreadyExists) {
     return ok({
       email: input.email,
       password: "<unchanged-from-previous-run>",

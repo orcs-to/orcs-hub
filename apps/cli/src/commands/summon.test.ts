@@ -27,6 +27,7 @@ const buildDeps = (overrides: Partial<SummonDeps> = {}): SummonDeps => ({
   ),
   openInBrowser: vi.fn(async () => "skipped" as const),
   log: vi.fn(),
+  processEnv: () => ({}),
   ...overrides,
 });
 

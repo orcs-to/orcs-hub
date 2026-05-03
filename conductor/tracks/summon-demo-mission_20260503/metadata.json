@@ -1,0 +1,19 @@
+{
+  "id": "summon-demo-mission_20260503",
+  "title": "orcs summon --demo-mission — first-mission auto-dispatch",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-03T00:00:00Z",
+  "updated": "2026-05-03T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "scaffold",
+  "phases": {
+    "total": 5,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 16,
+    "completed": 1
+  },
+  "commits": []
+}

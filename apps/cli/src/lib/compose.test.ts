@@ -4,6 +4,7 @@ import {
   IMAGE_TAGS,
   SERVICE_NAMES,
   buildOrcsCompose,
+  detectAgentRuntime,
   serializeCompose,
 } from "./compose.js";
 
@@ -178,6 +179,7 @@ describe("serializeCompose", () => {
             ORCS_DATABASE_URL: postgres://orcs:orcs@postgres:5432/orcs
             ORCS_TEMPORAL_ADDRESS: temporal:7233
             OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+            ORCS_AGENT_RUNTIME: noop
         web:
           image: orcs-to/web:local
           build:
@@ -208,5 +210,98 @@ describe("serializeCompose", () => {
 describe("DEFAULT_COMPOSE_FILENAME", () => {
   it("matches the documented filename", () => {
     expect(DEFAULT_COMPOSE_FILENAME).toBe("docker-compose.orcs.yml");
+  });
+});
+
+describe("detectAgentRuntime", () => {
+  it("defaults to noop with no env keys", () => {
+    expect(detectAgentRuntime({})).toBe("noop");
+  });
+
+  it("prefers an explicit ORCS_AGENT_RUNTIME", () => {
+    expect(detectAgentRuntime({ ORCS_AGENT_RUNTIME: "openrouter" })).toBe("openrouter");
+    expect(
+      detectAgentRuntime({
+        ORCS_AGENT_RUNTIME: "noop",
+        OPENROUTER_API_KEY: "sk-or-test",
+      }),
+    ).toBe("noop");
+  });
+
+  it("infers openrouter from OPENROUTER_API_KEY", () => {
+    expect(detectAgentRuntime({ OPENROUTER_API_KEY: "sk-or-test" })).toBe("openrouter");
+  });
+
+  it("infers claude-code from ANTHROPIC_API_KEY", () => {
+    expect(detectAgentRuntime({ ANTHROPIC_API_KEY: "sk-ant-test" })).toBe("claude-code");
+  });
+
+  it("openrouter wins over anthropic when both are set", () => {
+    expect(
+      detectAgentRuntime({
+        OPENROUTER_API_KEY: "sk-or-test",
+        ANTHROPIC_API_KEY: "sk-ant-test",
+      }),
+    ).toBe("openrouter");
+  });
+
+  it("treats empty-string values as unset", () => {
+    expect(detectAgentRuntime({ OPENROUTER_API_KEY: "", ANTHROPIC_API_KEY: "" })).toBe("noop");
+  });
+
+  it("ignores an unrecognised ORCS_AGENT_RUNTIME and falls back to inference", () => {
+    expect(
+      detectAgentRuntime({
+        ORCS_AGENT_RUNTIME: "wat",
+        OPENROUTER_API_KEY: "sk-or-test",
+      }),
+    ).toBe("openrouter");
+  });
+});
+
+describe("buildOrcsCompose env passthrough", () => {
+  it("forwards OpenRouter credentials to the worker when present", () => {
+    const doc = buildOrcsCompose({
+      mode: "registry-pull",
+      env: {
+        OPENROUTER_API_KEY: "sk-or-test",
+        ORCS_OPENROUTER_MODEL: "tencent/hy3-preview:free",
+        ORCS_OPENROUTER_HTTP_REFERER: "https://example.test",
+        ORCS_OPENROUTER_APP_NAME: "orcs-test",
+      },
+    });
+    const worker = doc.services.worker as { environment: Record<string, string> };
+    expect(worker.environment.ORCS_AGENT_RUNTIME).toBe("openrouter");
+    expect(worker.environment.OPENROUTER_API_KEY).toBe("sk-or-test");
+    expect(worker.environment.ORCS_OPENROUTER_MODEL).toBe("tencent/hy3-preview:free");
+    expect(worker.environment.ORCS_OPENROUTER_HTTP_REFERER).toBe("https://example.test");
+    expect(worker.environment.ORCS_OPENROUTER_APP_NAME).toBe("orcs-test");
+  });
+
+  it("forwards Anthropic credentials to the worker when only ANTHROPIC_API_KEY is set", () => {
+    const doc = buildOrcsCompose({
+      mode: "registry-pull",
+      env: { ANTHROPIC_API_KEY: "sk-ant-test" },
+    });
+    const worker = doc.services.worker as { environment: Record<string, string> };
+    expect(worker.environment.ORCS_AGENT_RUNTIME).toBe("claude-code");
+    expect(worker.environment.ANTHROPIC_API_KEY).toBe("sk-ant-test");
+    expect(worker.environment.OPENROUTER_API_KEY).toBeUndefined();
+  });
+
+  it("does not include unset optional keys in the worker env", () => {
+    const doc = buildOrcsCompose({
+      mode: "registry-pull",
+      env: { OPENROUTER_API_KEY: "sk-or-test" },
+    });
+    const worker = doc.services.worker as { environment: Record<string, string> };
+    expect(worker.environment.ORCS_OPENROUTER_MODEL).toBeUndefined();
+    expect(worker.environment.ANTHROPIC_API_KEY).toBeUndefined();
+  });
+
+  it("defaults the worker runtime to noop when no env is supplied", () => {
+    const doc = buildOrcsCompose({ mode: "registry-pull" });
+    const worker = doc.services.worker as { environment: Record<string, string> };
+    expect(worker.environment.ORCS_AGENT_RUNTIME).toBe("noop");
   });
 });

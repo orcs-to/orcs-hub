@@ -69,7 +69,9 @@ export const runSummon = async (
   }
 
   const file = options.file ?? resolve(cwd, DEFAULT_COMPOSE_FILENAME);
-  const yaml = serializeCompose(buildOrcsCompose({ mode, contextDir: cwd }));
+  const yaml = serializeCompose(
+    buildOrcsCompose({ mode, contextDir: cwd, env: deps.processEnv() }),
+  );
   await deps.writeFile(file, yaml);
   deps.log(`compose file: ${file}`);
 
@@ -181,6 +183,12 @@ export type SummonDeps = {
   readonly bootstrapUser: typeof bootstrapDefaultUser;
   readonly openInBrowser: (url: string) => Promise<"opened" | "skipped">;
   readonly log: (line: string) => void;
+  /**
+   * Snapshot of the host environment used for agent-runtime detection
+   * and forwarded into the compose generator. Injected so tests can run
+   * deterministically without leaning on the real `process.env`.
+   */
+  readonly processEnv: () => Readonly<Record<string, string | undefined>>;
 };
 
 const runMigrationsDefault = async (input: {
@@ -190,9 +198,23 @@ const runMigrationsDefault = async (input: {
   // We deliberately exec the migrate runner inside the api container so
   // OSS users do not need pnpm or the workspace on disk to migrate. The
   // api image bundles `node_modules` for `@orcs-to/db`.
-  await dockerCompose(["exec", "-T", "api", "node", "node_modules/@orcs-to/db/dist/migrate.js"], {
-    cwd: input.cwd,
-  });
+  //
+  // `packages/db/src/migrate.ts` reads `DATABASE_URL` while the api
+  // container is configured with `ORCS_DATABASE_URL` (the wider env
+  // contract). Forward the value via `-e` so the migrate script sees it
+  // without us having to touch `packages/db`.
+  await dockerCompose(
+    [
+      "exec",
+      "-T",
+      "-e",
+      "DATABASE_URL=postgres://orcs:orcs@postgres:5432/orcs",
+      "api",
+      "node",
+      "node_modules/@orcs-to/db/dist/migrate.js",
+    ],
+    { cwd: input.cwd },
+  );
 };
 
 export const defaultSummonDeps: SummonDeps = {
@@ -205,4 +227,5 @@ export const defaultSummonDeps: SummonDeps = {
   bootstrapUser: bootstrapDefaultUser,
   openInBrowser,
   log: (line) => process.stdout.write(`${line}\n`),
+  processEnv: () => process.env,
 };

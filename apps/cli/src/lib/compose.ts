@@ -41,6 +41,39 @@ export type BuildOrcsComposeInput = {
    * Ignored when `mode === "registry-pull"`.
    */
   readonly contextDir?: string;
+  /**
+   * Host environment, used to forward agent-runtime credentials to the
+   * worker. Defaults to an empty object so compose generation stays
+   * deterministic in tests; the CLI passes `process.env` at runtime.
+   *
+   * Recognised keys: `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`,
+   * `ORCS_AGENT_RUNTIME` (auto-derived from the keys above when unset),
+   * `ORCS_OPENROUTER_MODEL`, `ORCS_OPENROUTER_HTTP_REFERER`,
+   * `ORCS_OPENROUTER_APP_NAME`.
+   */
+  readonly env?: Readonly<Record<string, string | undefined>>;
+};
+
+/**
+ * Pick the worker agent runtime that matches the supplied env. Mirrors
+ * the precedence the worker itself uses: an explicit
+ * `ORCS_AGENT_RUNTIME` always wins, otherwise prefer `openrouter` over
+ * `claude-code` over `noop`.
+ */
+export const detectAgentRuntime = (
+  env: Readonly<Record<string, string | undefined>>,
+): "noop" | "claude-code" | "openrouter" => {
+  const explicit = env["ORCS_AGENT_RUNTIME"];
+  if (explicit === "openrouter" || explicit === "claude-code" || explicit === "noop") {
+    return explicit;
+  }
+  if (env["OPENROUTER_API_KEY"] && env["OPENROUTER_API_KEY"].length > 0) {
+    return "openrouter";
+  }
+  if (env["ANTHROPIC_API_KEY"] && env["ANTHROPIC_API_KEY"].length > 0) {
+    return "claude-code";
+  }
+  return "noop";
 };
 
 type ServiceDef = Record<string, unknown>;
@@ -58,6 +91,7 @@ const POSTGRES_PASSWORD = "orcs";
  */
 export const buildOrcsCompose = (input: BuildOrcsComposeInput): ComposeDoc => {
   const ctx = input.contextDir ?? ".";
+  const env = input.env ?? {};
 
   const appImageOrBuild = (service: "web" | "api" | "worker"): ServiceDef => {
     if (input.mode === "registry-pull") {
@@ -71,6 +105,26 @@ export const buildOrcsCompose = (input: BuildOrcsComposeInput): ComposeDoc => {
       },
     };
   };
+
+  // Forward agent-runtime credentials to the worker. We inline only the
+  // keys the worker actually consumes — the host env can be noisy and
+  // we do not want to leak unrelated secrets into the compose file.
+  const workerAgentEnv: Record<string, string> = {
+    ORCS_AGENT_RUNTIME: detectAgentRuntime(env),
+  };
+  const passthroughKeys = [
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "ORCS_OPENROUTER_MODEL",
+    "ORCS_OPENROUTER_HTTP_REFERER",
+    "ORCS_OPENROUTER_APP_NAME",
+  ] as const;
+  for (const key of passthroughKeys) {
+    const value = env[key];
+    if (value !== undefined && value !== "") {
+      workerAgentEnv[key] = value;
+    }
+  }
 
   return {
     services: {
@@ -176,6 +230,7 @@ export const buildOrcsCompose = (input: BuildOrcsComposeInput): ComposeDoc => {
           ORCS_DATABASE_URL: "postgres://orcs:orcs@postgres:5432/orcs",
           ORCS_TEMPORAL_ADDRESS: "temporal:7233",
           OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318",
+          ...workerAgentEnv,
         },
       },
       web: {
