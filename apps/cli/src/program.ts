@@ -21,18 +21,45 @@ export const buildProgram = (version: string): Command => {
       "path to the docker compose file (defaults to docker-compose.orcs.yml)",
     )
     .option("--no-browser", "do not open the web UI in the default browser")
-    .action(async (raw: { yes?: boolean; file?: string; browser?: boolean }) => {
-      await runCommand(
-        () =>
-          runSummon({
-            yes: raw.yes ?? false,
-            ...(raw.file ? { file: raw.file } : {}),
-            // commander inverts `--no-browser` to `browser: false`.
-            noBrowser: raw.browser === false,
-          }),
-        formatSummonFailure,
-      );
-    });
+    .option(
+      "--demo-mission",
+      "after the stack is up, dispatch a small `Hello, orcs` mission against the configured agent runtime (auto-on when OPENROUTER_API_KEY or ANTHROPIC_API_KEY is set)",
+    )
+    .option("--no-demo-mission", "skip the post-summon demo mission even when an agent key is set")
+    .action(
+      async (raw: {
+        yes?: boolean;
+        file?: string;
+        browser?: boolean;
+        demoMission?: boolean;
+      }) => {
+        // Commander collapses `--demo-mission` and `--no-demo-mission`
+        // onto the same `demoMission` key. When the user passes neither
+        // flag the value defaults to `true` (because `--no-demo-mission`
+        // implicitly defaults `demoMission` to true) — we cannot
+        // distinguish that from an explicit `--demo-mission`, so we
+        // treat "no opt-in flag at all" as "use env detection". The
+        // flag is forwarded only when the user explicitly asked for it
+        // either way.
+        const explicit =
+          process.argv.includes("--demo-mission") || process.argv.includes("--no-demo-mission")
+            ? raw.demoMission === true
+              ? "yes"
+              : "no"
+            : "default";
+        await runCommand(
+          () =>
+            runSummon({
+              yes: raw.yes ?? false,
+              ...(raw.file ? { file: raw.file } : {}),
+              // commander inverts `--no-browser` to `browser: false`.
+              noBrowser: raw.browser === false,
+              demoMission: explicit,
+            }),
+          formatSummonFailure,
+        );
+      },
+    );
 
   program
     .command("down")

@@ -13,7 +13,22 @@ describe("cli program", () => {
     const summon = program.commands.find((c) => c.name() === "summon");
     expect(summon).toBeDefined();
     const flags = summon?.options.map((o) => o.long);
-    expect(flags).toEqual(expect.arrayContaining(["--yes", "--file", "--no-browser"]));
+    expect(flags).toEqual(
+      expect.arrayContaining([
+        "--yes",
+        "--file",
+        "--no-browser",
+        "--demo-mission",
+        "--no-demo-mission",
+      ]),
+    );
+  });
+
+  it("documents the --demo-mission flag in its description", () => {
+    const program = buildProgram("0.0.0");
+    const summon = program.commands.find((c) => c.name() === "summon");
+    const opt = summon?.options.find((o) => o.long === "--demo-mission");
+    expect(opt?.description).toMatch(/Hello, orcs|demo mission|agent runtime/i);
   });
 
   it("registers the down command with --volumes", () => {

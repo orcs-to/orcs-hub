@@ -2,18 +2,23 @@
   "id": "summon-demo-mission_20260503",
   "title": "orcs summon --demo-mission — first-mission auto-dispatch",
   "type": "feature",
-  "status": "active",
+  "status": "verifying",
   "created": "2026-05-03T00:00:00Z",
   "updated": "2026-05-03T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "scaffold",
+  "current_phase": 5,
+  "current_task": "verify",
   "phases": {
     "total": 5,
-    "completed": 0
+    "completed": 5
   },
   "tasks": {
     "total": 16,
-    "completed": 1
+    "completed": 16
   },
-  "commits": []
+  "commits": [
+    "chore(cli): scaffold summon-demo-mission track (summon-demo-mission_20260503)",
+    "fix(cli): forward agent runtime env to worker, fix migrate DATABASE_URL, broaden bootstrap-user idempotency (summon-demo-mission_20260503)",
+    "feat(cli): add api-client fetch wrapper for missions/auth/receipts (summon-demo-mission_20260503)",
+    "feat(cli): add demo-mission helper and --demo-mission/--no-demo-mission flags (summon-demo-mission_20260503)"
+  ]
 }
