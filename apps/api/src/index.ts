@@ -60,8 +60,7 @@ if (authMode === "noop") {
   if (!databaseUrl) missing.push("ORCS_DATABASE_URL");
   if (!authSecret) missing.push("ORCS_AUTH_SECRET (or BETTER_AUTH_SECRET)");
   console.warn(
-    `[api] missing ${missing.join(" + ")}; falling back to NoopAuthProvider. ` +
-      `Set ORCS_AUTH=noop to silence this warning.`,
+    `[api] missing ${missing.join(" + ")}; falling back to NoopAuthProvider. Set ORCS_AUTH=noop to silence this warning.`,
   );
   authProvider = new NoopAuthProvider();
 }
