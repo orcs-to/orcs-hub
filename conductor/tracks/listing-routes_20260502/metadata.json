@@ -1,0 +1,19 @@
+{
+  "id": "listing-routes_20260502",
+  "title": "Listing routes (clans, orcs, receipts, approvals, events)",
+  "type": "feature",
+  "status": "active",
+  "created": "2026-05-03T00:00:00Z",
+  "updated": "2026-05-03T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "scaffold",
+  "phases": {
+    "total": 7,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 7,
+    "completed": 0
+  },
+  "commits": []
+}
