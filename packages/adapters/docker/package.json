@@ -22,11 +22,11 @@
   "dependencies": {
     "@orcs-to/core": "workspace:*",
     "dockerode": "4.0.12",
-    "tar-stream": "3.1.7"
+    "tar-stream": "3.2.0"
   },
   "devDependencies": {
     "@types/dockerode": "3.3.32",
-    "@types/tar-stream": "3.1.3"
+    "@types/tar-stream": "3.1.4"
   },
   "engines": {
     "node": ">=22.0.0"
