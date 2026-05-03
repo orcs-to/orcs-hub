@@ -42,6 +42,10 @@ export const middleware = (request: NextRequest): NextResponse => {
   if (shouldSkip(pathname)) {
     return NextResponse.next();
   }
+  // Skip auth gate when no API is running (mock mode / local dev tour)
+  if (process.env["NEXT_PUBLIC_USE_MOCK_API"] === "1") {
+    return NextResponse.next();
+  }
   const token = request.cookies.get(SESSION_TOKEN_COOKIE_NAME)?.value;
   if (token && token.length > 0) {
     return NextResponse.next();
