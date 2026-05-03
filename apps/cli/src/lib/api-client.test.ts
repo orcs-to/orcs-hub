@@ -25,7 +25,7 @@ const okJson = (body: unknown, init: { status?: number; headers?: Record<string,
 
 describe("createApiClient.signIn", () => {
   it("posts to /api/auth/sign-in/email and stores the session cookie", async () => {
-    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const fetchImpl = vi.fn(async (input: string | URL, init?: RequestInit) => {
       expect(String(input)).toBe("http://localhost:3001/api/auth/sign-in/email");
       expect(init?.method).toBe("POST");
       expect(init?.body).toBe(JSON.stringify({ email: "demo@orcs.to", password: "pw" }));
@@ -102,8 +102,8 @@ describe("createApiClient authed methods", () => {
   });
 
   it("createMission posts the body with the captured cookie", async () => {
-    const calls: { url: string; init?: RequestInit }[] = [];
-    const fetchImpl = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
+    const fetchImpl = vi.fn(async (url: string | URL, init?: RequestInit) => {
       calls.push({ url: String(url), init });
       if (calls.length === 1) {
         return new Response("{}", {
@@ -131,7 +131,7 @@ describe("createApiClient authed methods", () => {
 
   it("startMission posts to /missions/:id/start", async () => {
     let call = 0;
-    const fetchImpl = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    const fetchImpl = vi.fn(async (url: string | URL, init?: RequestInit) => {
       call += 1;
       if (call === 1) {
         return new Response("{}", {
@@ -157,7 +157,7 @@ describe("createApiClient authed methods", () => {
 
   it("getMission GETs /missions/:id and parses status", async () => {
     let call = 0;
-    const fetchImpl = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    const fetchImpl = vi.fn(async (url: string | URL, init?: RequestInit) => {
       call += 1;
       if (call === 1) {
         return new Response("{}", { status: 200, headers: { "set-cookie": "s=1" } });
@@ -179,7 +179,7 @@ describe("createApiClient authed methods", () => {
 
   it("getReceipt GETs /missions/:id/receipt", async () => {
     let call = 0;
-    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => {
+    const fetchImpl = vi.fn(async (url: string | URL) => {
       call += 1;
       if (call === 1) {
         return new Response("{}", { status: 200, headers: { "set-cookie": "s=1" } });

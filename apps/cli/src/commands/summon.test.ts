@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { DemoMissionInput, DemoMissionResult } from "../lib/demo-mission.js";
 import type { ComposePsRow } from "../lib/docker-cli.js";
-import { ok } from "../lib/result.js";
+import { type Result, ok } from "../lib/result.js";
 import { type SummonDeps, runSummon } from "./summon.js";
 
 const healthyRows: readonly ComposePsRow[] = [
@@ -28,6 +29,10 @@ const buildDeps = (overrides: Partial<SummonDeps> = {}): SummonDeps => ({
   openInBrowser: vi.fn(async () => "skipped" as const),
   log: vi.fn(),
   processEnv: () => ({}),
+  runDemoMission: vi.fn(
+    async (_input: DemoMissionInput): Promise<Result<DemoMissionResult, never>> =>
+      ok({ kind: "skipped-no-key" as const }),
+  ),
   ...overrides,
 });
 
@@ -92,5 +97,64 @@ describe("runSummon (dry-run)", () => {
     if (!result.ok) {
       expect(result.error.kind).toBe("wait-timeout");
     }
+  });
+});
+
+describe("runSummon demo-mission flow", () => {
+  const buildDemoMock = () =>
+    vi.fn(
+      async (_input: DemoMissionInput): Promise<Result<DemoMissionResult, never>> =>
+        ok({ kind: "skipped-no-key" as const }),
+    );
+
+  it("invokes runDemoMission when --demo-mission is explicit", async () => {
+    const runDemoMission = buildDemoMock();
+    const deps = buildDeps({ runDemoMission });
+    await runSummon({ yes: true, noBrowser: true, cwd: "/tmp/orcs-hub", demoMission: "yes" }, deps);
+    expect(runDemoMission).toHaveBeenCalledOnce();
+    const call = runDemoMission.mock.calls[0]?.[0];
+    expect(call?.apiBaseUrl).toBe("http://localhost:3001");
+    expect(call?.webBaseUrl).toBe("http://localhost:3000");
+    expect(call?.credentials.email).toBe("demo@orcs.to");
+  });
+
+  it("auto-runs the demo when an OPENROUTER_API_KEY is in the env and no flag is set", async () => {
+    const runDemoMission = buildDemoMock();
+    const deps = buildDeps({
+      runDemoMission,
+      processEnv: () => ({ OPENROUTER_API_KEY: "sk-or-test" }),
+    });
+    await runSummon(
+      { yes: true, noBrowser: true, cwd: "/tmp/orcs-hub", demoMission: "default" },
+      deps,
+    );
+    expect(runDemoMission).toHaveBeenCalledOnce();
+  });
+
+  it("auto-runs the demo when ANTHROPIC_API_KEY is in the env", async () => {
+    const runDemoMission = buildDemoMock();
+    const deps = buildDeps({
+      runDemoMission,
+      processEnv: () => ({ ANTHROPIC_API_KEY: "sk-ant-test" }),
+    });
+    await runSummon({ yes: true, noBrowser: true, cwd: "/tmp/orcs-hub" }, deps);
+    expect(runDemoMission).toHaveBeenCalledOnce();
+  });
+
+  it("does not run the demo when --no-demo-mission overrides an env-set key", async () => {
+    const runDemoMission = buildDemoMock();
+    const deps = buildDeps({
+      runDemoMission,
+      processEnv: () => ({ OPENROUTER_API_KEY: "sk-or-test" }),
+    });
+    await runSummon({ yes: true, noBrowser: true, cwd: "/tmp/orcs-hub", demoMission: "no" }, deps);
+    expect(runDemoMission).not.toHaveBeenCalled();
+  });
+
+  it("does not run the demo by default when no env key is present", async () => {
+    const runDemoMission = buildDemoMock();
+    const deps = buildDeps({ runDemoMission, processEnv: () => ({}) });
+    await runSummon({ yes: true, noBrowser: true, cwd: "/tmp/orcs-hub" }, deps);
+    expect(runDemoMission).not.toHaveBeenCalled();
   });
 });

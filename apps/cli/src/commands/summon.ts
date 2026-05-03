@@ -9,6 +9,7 @@ import {
   buildOrcsCompose,
   serializeCompose,
 } from "../lib/compose.js";
+import { runDemoMission, shouldRunDemoMission } from "../lib/demo-mission.js";
 import { dockerCompose } from "../lib/docker-cli.js";
 import { formatPreflightFailure, runPreflight } from "../lib/preflight.js";
 import { type Result, err, ok } from "../lib/result.js";
@@ -20,6 +21,19 @@ export type SummonOptions = {
   readonly file?: string;
   readonly noBrowser: boolean;
   readonly cwd?: string;
+  /**
+   * Whether to dispatch a post-summon demo mission.
+   * - `"yes"`  — explicit `--demo-mission` flag (run unconditionally;
+   *              the helper itself prints a "set a key" hint when no
+   *              agent key is present in the env).
+   * - `"no"`   — explicit `--no-demo-mission` flag (skip).
+   * - `"default"` — neither flag passed; auto-on when an agent key is
+   *              present in the env, otherwise off.
+   *
+   * Defaults to `"default"` so the program test does not need to pass
+   * the field for legacy invocations.
+   */
+  readonly demoMission?: "yes" | "no" | "default";
 };
 
 export type SummonFailure =
@@ -145,6 +159,26 @@ export const runSummon = async (
     deps.log("  store this somewhere safe; it will not be shown again");
   }
 
+  // Optional post-summon demo mission. Either explicit (--demo-mission)
+  // or auto-on when an agent key is in the env. The demo never affects
+  // the summon exit code — the stack is up either way.
+  const env = deps.processEnv();
+  const demoChoice = options.demoMission ?? "default";
+  const wantsDemo = shouldRunDemoMission({
+    flag: demoChoice === "yes" ? true : demoChoice === "no" ? false : undefined,
+    noFlag: demoChoice === "no",
+    env,
+  });
+  if (wantsDemo) {
+    await deps.runDemoMission({
+      apiBaseUrl: "http://localhost:3001",
+      webBaseUrl: "http://localhost:3000",
+      credentials: { email: bootstrap.value.email, password: bootstrap.value.password },
+      env,
+      log: deps.log,
+    });
+  }
+
   return ok({
     composeFile: file,
     mode,
@@ -189,6 +223,11 @@ export type SummonDeps = {
    * deterministically without leaning on the real `process.env`.
    */
   readonly processEnv: () => Readonly<Record<string, string | undefined>>;
+  /**
+   * Post-summon demo mission helper. Defaults to {@link runDemoMission};
+   * tests inject a mock to assert it is called with the right inputs.
+   */
+  readonly runDemoMission: typeof runDemoMission;
 };
 
 const runMigrationsDefault = async (input: {
@@ -228,4 +267,5 @@ export const defaultSummonDeps: SummonDeps = {
   openInBrowser,
   log: (line) => process.stdout.write(`${line}\n`),
   processEnv: () => process.env,
+  runDemoMission,
 };
