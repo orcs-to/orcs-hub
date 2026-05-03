@@ -31,17 +31,17 @@
     "@orcs-to/adapter-telemetry-otel": "workspace:*",
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
-    "@temporalio/activity": "1.11.7",
-    "@temporalio/client": "1.11.7",
-    "@temporalio/worker": "1.11.7",
-    "@temporalio/workflow": "1.11.7"
+    "@temporalio/activity": "1.17.0",
+    "@temporalio/client": "1.17.0",
+    "@temporalio/worker": "1.17.0",
+    "@temporalio/workflow": "1.17.0"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.20.0",
     "@orcs-to/adapter-docker": "workspace:*",
     "@orcs-to/adapter-mcp": "workspace:*",
     "@orcs-to/auth": "workspace:*",
-    "@temporalio/testing": "1.11.7",
+    "@temporalio/testing": "1.17.0",
     "@testcontainers/postgresql": "10.16.0",
     "drizzle-orm": "0.38.3",
     "postgres": "3.4.5",
