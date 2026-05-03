@@ -31,6 +31,14 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/adapters/docker"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": ["orcs", "adapter", "docker", "sandbox", "container", "isolation", "agents"],
   "publishConfig": {
     "access": "public"
   }

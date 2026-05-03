@@ -16,5 +16,13 @@
   },
   "dependencies": { "@orcs-to/core": "workspace:*" },
   "engines": { "node": ">=22.0.0" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": ["orcs", "sdk", "typescript", "client", "agents", "missions"],
   "publishConfig": { "access": "public" }
 }

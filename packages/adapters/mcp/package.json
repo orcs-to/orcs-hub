@@ -26,5 +26,13 @@
     "zod": "3.25.76"
   },
   "engines": { "node": ">=22.0.0" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/adapters/mcp"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": ["orcs", "adapter", "mcp", "model-context-protocol", "tool-provider", "agents"],
   "publishConfig": { "access": "public" }
 }
