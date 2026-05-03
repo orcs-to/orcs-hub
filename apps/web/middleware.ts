@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { SESSION_TOKEN_COOKIE_NAME } from "./lib/session.js";
+
+const SESSION_TOKEN_COOKIE_NAME = "better-auth.session_token";
 
 /**
  * Edge middleware that gates the entire app on the presence of the
