@@ -1,0 +1,21 @@
+{
+  "id": "github-pr-from-receipt_20260502",
+  "title": "GitHub PR From Receipt (Outbound Loop)",
+  "type": "feature",
+  "status": "in-progress",
+  "owner": "team-loop",
+  "branch": "worktree-agent-a243b7955a488809c",
+  "created": "2026-05-02T00:00:00Z",
+  "updated": "2026-05-02T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "1.1",
+  "phases": {
+    "total": 3,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 11,
+    "completed": 0
+  },
+  "commits": []
+}
