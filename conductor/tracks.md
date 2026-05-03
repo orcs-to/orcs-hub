@@ -16,6 +16,9 @@
 | closed | [telemetry-otel_20260502](./tracks/telemetry-otel_20260502/index.md) | OpenTelemetry TelemetryProvider | 2026-05-02 | 2026-05-02 |
 | closed | [cli-summon_20260502](./tracks/cli-summon_20260502/index.md) | orcs summon — full local stack via Docker Compose | 2026-05-02 | 2026-05-02 |
 | closed | [api-real-fetch-client_20260502](./tracks/api-real-fetch-client_20260502/index.md) | Web→API FetchApiClient + CORS | 2026-05-02 | 2026-05-02 |
+| closed | [agent-openrouter-and-bootstrap_20260502](./tracks/agent-openrouter-and-bootstrap_20260502/index.md) | OpenRouter AgentAdapter + worker env-driven providers | 2026-05-03 | 2026-05-03 |
+| closed | [listing-routes_20260502](./tracks/listing-routes_20260502/index.md) | API list routes (clans/orcs/receipts/approvals/events) | 2026-05-03 | 2026-05-03 |
+| closed | [github-pr-from-receipt_20260502](./tracks/github-pr-from-receipt_20260502/index.md) | closeGithubLoop activity — PR back to issue | 2026-05-03 | 2026-05-03 |
 
 <!-- Tracks registered by /conductor:new-track -->
 

@@ -35,6 +35,11 @@ _(none active — 14 tracks closed across 3 waves; v0 surface architecturally co
 - [cli-summon_20260502](./tracks/cli-summon_20260502/index.md) — `npx @orcs-to/orcs summon` brings up full local stack
 - [api-real-fetch-client_20260502](./tracks/api-real-fetch-client_20260502/index.md) — Web→API FetchApiClient + CORS + msw tests
 
+**Closed (Wave 4 — OpenRouter + bootstrap + listings + GitHub loop closer):**
+- [agent-openrouter-and-bootstrap_20260502](./tracks/agent-openrouter-and-bootstrap_20260502/index.md) — `OpenRouterAgentAdapter` (live-tested against `tencent/hy3-preview:free`) + env-driven `defaultProviders()`
+- [listing-routes_20260502](./tracks/listing-routes_20260502/index.md) — API GETs for clans/orcs/receipts/approvals/run-events; web no longer falls back to fixtures
+- [github-pr-from-receipt_20260502](./tracks/github-pr-from-receipt_20260502/index.md) — `closeGithubLoop` activity opens PR + comments back at receipt time
+
 <!-- Auto-populated by /conductor:new-track -->
 
 ## Getting Started
