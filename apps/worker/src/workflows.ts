@@ -29,6 +29,17 @@ const {
   retry: { maximumAttempts: 1 },
 });
 
+/**
+ * `closeGithubLoop` runs in its own proxy block so the GitHub-side
+ * timeout is independent of the core lifecycle activities. The 30s
+ * budget is generous for three Octokit calls; failure does not retry
+ * because the activity itself is best-effort and swallows errors.
+ */
+const { closeGithubLoop } = proxyActivities<Activities>({
+  startToCloseTimeout: "30 seconds",
+  retry: { maximumAttempts: 1 },
+});
+
 /** Signal definition shared between workflow + client. */
 export const approvalReceivedSignal = defineSignal(APPROVAL_RECEIVED_SIGNAL);
 
@@ -108,6 +119,22 @@ export const missionWorkflow = async (
       plan,
       summary,
     });
+
+    // Best-effort close of the GitHub loop. Failures here MUST NOT fail
+    // the mission — the receipt is the durable artifact, the GitHub PR
+    // is convenience surface. A swallowed exception is recorded via
+    // workflow logger so it surfaces in operator triage.
+    try {
+      await closeGithubLoop({
+        missionRunId: input.missionRunId,
+        missionId: input.missionId,
+        orgId: input.orgId,
+        receiptId,
+      });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      console.warn(`[workflow] closeGithubLoop failed (non-fatal): ${message}`);
+    }
 
     await persistRunStatus({
       status: "succeeded",
