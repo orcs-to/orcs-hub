@@ -39,6 +39,17 @@ export type BuildAppInput = {
   readonly runEngine?: RunEngine;
   readonly githubWebhook?: GithubWebhookDeps;
   readonly webOrigin?: string;
+  /**
+   * Better Auth's HTTP handler. When provided, it is mounted at
+   * `ALL /api/auth/*` so sign-up / sign-in / sign-out / session
+   * endpoints live on this same Hono app — `summon`'s bootstrap-user
+   * step POSTs to `${apiBaseUrl}/api/auth/sign-up/email` and the web
+   * sign-in form POSTs to `${apiBaseUrl}/api/auth/sign-in/email`.
+   *
+   * Tests and the no-op dev boot can omit this; the auth routes will
+   * 404, which matches the legacy behaviour.
+   */
+  readonly betterAuthHandler?: (request: Request) => Promise<Response>;
 };
 
 export const buildApp = (input: BuildAppInput): OpenAPIHono<{ Variables: ApiVariables }> => {
@@ -57,6 +68,15 @@ export const buildApp = (input: BuildAppInput): OpenAPIHono<{ Variables: ApiVari
   );
 
   app.get("/health", (c) => c.json({ status: "ok" as const }));
+
+  if (input.betterAuthHandler) {
+    // Better Auth owns sign-up / sign-in / sign-out / session etc.
+    // under `/api/auth/*`. We forward the raw `Request` so Better Auth
+    // sees the original headers (cookies, signature) unmodified.
+    const handler = input.betterAuthHandler;
+    app.all("/api/auth/*", (c) => handler(c.req.raw));
+  }
+
   app.route("/me", buildMeRoutes(input.authProvider));
 
   if (input.githubWebhook) {
