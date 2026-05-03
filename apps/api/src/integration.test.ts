@@ -5,10 +5,13 @@ import { orgId, userId } from "@orcs-to/core";
 import { createClient, withTenant } from "@orcs-to/db";
 import {
   approvals,
+  auditEvents,
   checkpoints,
+  clans,
   memberships,
   missionRuns,
   missions,
+  orcs,
   organizations,
   receipts,
   users,
@@ -21,9 +24,12 @@ import { buildApp } from "./app.js";
 import type {
   ApprovalResponse,
   CheckpointResponse,
+  ClanResponse,
   MissionResponse,
   MissionRunResponse,
+  OrcResponse,
   ReceiptResponse,
+  RunEventResponse,
 } from "./schemas.js";
 import { FixedSessionAuthProvider, StubRunEngine } from "./test-helpers.js";
 
@@ -537,5 +543,207 @@ describe.skipIf(skip)("api integration (testcontainers)", () => {
     const afterRes = await app.request(`/missions/${mission.id}`, { headers: authHeader });
     const after = (await afterRes.json()) as MissionResponse;
     expect(after.status).toBe("cancelled");
+  });
+
+  it("lists clans for the active org and returns a single clan by id", async () => {
+    const clanRowId = "clan_listing";
+    await withTenant(live.db, orgId(seedOrgA), async (tx) => {
+      await tx.insert(clans).values({
+        id: clanRowId,
+        orgId: seedOrgA,
+        name: "Engineering",
+        purpose: "Ship code.",
+        members: ["orc_a", "orc_b"],
+        chainOfCommand: { kind: "mesh" },
+        escalationPolicy: { kind: "fail-fast" },
+      });
+    });
+
+    const list = await app.request("/clans", { headers: authHeader });
+    expect(list.status).toBe(200);
+    const listBody = (await list.json()) as { items: ClanResponse[] };
+    expect(listBody.items.find((c) => c.id === clanRowId)).toBeDefined();
+
+    const single = await app.request(`/clans/${clanRowId}`, { headers: authHeader });
+    expect(single.status).toBe(200);
+    const got = (await single.json()) as ClanResponse;
+    expect(got.id).toBe(clanRowId);
+    expect(got.members).toEqual(["orc_a", "orc_b"]);
+
+    const missing = await app.request("/clans/clan_does_not_exist", { headers: authHeader });
+    expect(missing.status).toBe(404);
+  });
+
+  it("denies cross-org clan reads (404 for org B's clan from org A's session)", async () => {
+    await withTenant(live.db, orgId(seedOrgB), async (tx) => {
+      await tx.insert(clans).values({
+        id: "clan_b_only",
+        orgId: seedOrgB,
+        name: "B clan",
+        purpose: "B",
+        members: [],
+        chainOfCommand: { kind: "mesh" },
+        escalationPolicy: { kind: "fail-fast" },
+      });
+    });
+    const res = await app.request("/clans/clan_b_only", { headers: authHeader });
+    expect(res.status).toBe(404);
+  });
+
+  it("lists orcs for the active org and returns a single orc by id", async () => {
+    const orcRowId = "orc_listing";
+    await withTenant(live.db, orgId(seedOrgA), async (tx) => {
+      await tx.insert(orcs).values({
+        id: orcRowId,
+        orgId: seedOrgA,
+        name: "claude-eng",
+        role: "Engineer",
+        runtime: "claude-code",
+        clanId: null,
+        capabilities: ["typescript"],
+        toolIds: [],
+        skillIds: [],
+        permissions: ["repo:read"],
+        memoryScope: "mission",
+        costModel: { estimatedCostPerMissionUsd: 0.5, billingUnit: "per-token" },
+      });
+    });
+
+    const list = await app.request("/orcs", { headers: authHeader });
+    expect(list.status).toBe(200);
+    const listBody = (await list.json()) as { items: OrcResponse[] };
+    expect(listBody.items.find((o) => o.id === orcRowId)).toBeDefined();
+
+    const single = await app.request(`/orcs/${orcRowId}`, { headers: authHeader });
+    expect(single.status).toBe(200);
+    const got = (await single.json()) as OrcResponse;
+    expect(got.runtime).toBe("claude-code");
+    expect(got.costModel.billingUnit).toBe("per-token");
+
+    const missing = await app.request("/orcs/orc_does_not_exist", { headers: authHeader });
+    expect(missing.status).toBe(404);
+  });
+
+  it("lists receipts for the active org with pagination and a since filter", async () => {
+    const list = await app.request("/receipts?limit=10", { headers: authHeader });
+    expect(list.status).toBe(200);
+    const listBody = (await list.json()) as {
+      items: ReceiptResponse[];
+      total: number;
+      limit: number;
+      offset: number;
+    };
+    expect(listBody.limit).toBe(10);
+    expect(listBody.offset).toBe(0);
+    // rcp_for_receipt was seeded earlier in this suite.
+    expect(listBody.items.find((r) => r.id === "rcp_for_receipt")).toBeDefined();
+
+    // since=now+1h leaves zero matches.
+    const since = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const empty = await app.request(`/receipts?since=${encodeURIComponent(since)}`, {
+      headers: authHeader,
+    });
+    expect(empty.status).toBe(200);
+    const emptyBody = (await empty.json()) as { items: ReceiptResponse[] };
+    expect(emptyBody.items).toEqual([]);
+  });
+
+  it("lists approvals across all checkpoints of a mission", async () => {
+    // msn_for_checkpoint was seeded earlier and has one approved approval row.
+    const res = await app.request("/missions/msn_for_checkpoint/approvals", {
+      headers: authHeader,
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { items: ApprovalResponse[] };
+    expect(body.items.length).toBeGreaterThanOrEqual(1);
+    expect(body.items[0]?.outcome).toBe("approved");
+
+    const missing = await app.request("/missions/msn_does_not_exist/approvals", {
+      headers: authHeader,
+    });
+    expect(missing.status).toBe(404);
+  });
+
+  it("lists run events sourced from audit_events for a mission run", async () => {
+    const missionRowId = "msn_for_events";
+    const runRowId = "run_for_events";
+    await withTenant(live.db, orgId(seedOrgA), async (tx) => {
+      await tx.insert(missions).values({
+        id: missionRowId,
+        orgId: seedOrgA,
+        title: "Has events",
+        objective: "x",
+        context: "",
+        constraints: [],
+        definitionOfDone: ["x"],
+        ownerId: seedUserA,
+        assignee: null,
+        riskLevel: "low",
+        budgetMaxSpendUsd: 1,
+        budgetMaxSandboxSeconds: 60,
+        budgetMaxToolCalls: 10,
+        budgetMaxWallClockSeconds: 300,
+        deadline: null,
+        approvalPolicy: { kind: "auto" },
+        status: "running",
+        createdBy: seedUserA,
+      });
+      await tx.insert(missionRuns).values({
+        id: runRowId,
+        orgId: seedOrgA,
+        missionId: missionRowId,
+        attempt: 1,
+        status: "running",
+        sandboxId: "sbx_events",
+        checkpointId: null,
+        receiptId: null,
+        error: null,
+        cancelReason: null,
+        startedAt: new Date(),
+        endedAt: null,
+      });
+      await tx.insert(auditEvents).values([
+        {
+          id: "evt_started",
+          orgId: seedOrgA,
+          actorRef: "system",
+          action: "mission_run.started",
+          payload: {},
+          resource: `mission_run:${runRowId}`,
+        },
+        {
+          id: "evt_checkpoint",
+          orgId: seedOrgA,
+          actorRef: "system",
+          action: "mission_run.checkpoint",
+          payload: { checkpointId: "ckp_events" },
+          resource: `mission_run:${runRowId}`,
+        },
+        {
+          id: "evt_unrelated",
+          orgId: seedOrgA,
+          actorRef: "system",
+          action: "tool.invoked",
+          payload: {},
+          resource: `mission_run:${runRowId}`,
+        },
+      ]);
+    });
+
+    const res = await app.request(`/missions/${missionRowId}/runs/${runRowId}/events`, {
+      headers: authHeader,
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { items: RunEventResponse[] };
+    // Two known kinds (started, checkpoint); the unrelated audit row is filtered out.
+    expect(body.items).toHaveLength(2);
+    expect(body.items[0]?.kind).toBe("started");
+    expect(body.items[1]?.kind).toBe("checkpoint");
+    expect(body.items[1]?.checkpointId).toBe("ckp_events");
+
+    const missingRun = await app.request(`/missions/${missionRowId}/runs/run_x/events`, {
+      headers: authHeader,
+    });
+    expect(missingRun.status).toBe(404);
   });
 });

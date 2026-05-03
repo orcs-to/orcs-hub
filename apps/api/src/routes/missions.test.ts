@@ -67,8 +67,35 @@ describe("mission routes — auth + validation", () => {
     expect(spec.paths?.["/missions/{id}/runs/{runId}"]).toBeDefined();
     expect(spec.paths?.["/missions/{id}/checkpoints"]).toBeDefined();
     expect(spec.paths?.["/missions/{id}/receipt"]).toBeDefined();
+    expect(spec.paths?.["/missions/{id}/approvals"]).toBeDefined();
+    expect(spec.paths?.["/missions/{id}/runs/{runId}/events"]).toBeDefined();
     expect(spec.paths?.["/checkpoints/{id}/approve"]).toBeDefined();
     expect(spec.paths?.["/checkpoints/{id}/reject"]).toBeDefined();
+    expect(spec.paths?.["/clans"]).toBeDefined();
+    expect(spec.paths?.["/clans/{id}"]).toBeDefined();
+    expect(spec.paths?.["/orcs"]).toBeDefined();
+    expect(spec.paths?.["/orcs/{id}"]).toBeDefined();
+    expect(spec.paths?.["/receipts"]).toBeDefined();
+  });
+
+  it("listing routes require a session (401 without token)", async () => {
+    const app = buildApp({
+      authProvider: new NoopAuthProvider(),
+      db: stubDb(),
+      runEngine: new NoopRunEngine(),
+    });
+    for (const path of [
+      "/clans",
+      "/clans/clan_x",
+      "/orcs",
+      "/orcs/orc_x",
+      "/receipts",
+      "/missions/msn_x/approvals",
+      "/missions/msn_x/runs/run_x/events",
+    ]) {
+      const res = await app.request(path);
+      expect(res.status, `expected 401 for ${path}`).toBe(401);
+    }
   });
 
   it("/docs serves Scalar HTML", async () => {
