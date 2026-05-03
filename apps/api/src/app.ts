@@ -6,8 +6,10 @@ import { cors } from "hono/cors";
 import type { ApiDeps } from "./deps.js";
 import type { ApiVariables } from "./middleware/require-session.js";
 import { buildCheckpointRoutes } from "./routes/checkpoints.js";
+import { buildClanRoutes } from "./routes/clans.js";
 import { buildMeRoutes } from "./routes/me.js";
 import { buildMissionRoutes } from "./routes/missions.js";
+import { buildOrcRoutes } from "./routes/orcs.js";
 import { buildReceiptRoutes } from "./routes/receipts.js";
 import { type GithubWebhookDeps, buildGithubWebhookRoutes } from "./routes/webhooks-github.js";
 
@@ -69,6 +71,8 @@ export const buildApp = (input: BuildAppInput): OpenAPIHono<{ Variables: ApiVari
     app.route("/missions", buildMissionRoutes(deps));
     app.route("/missions", buildReceiptRoutes(deps));
     app.route("/checkpoints", buildCheckpointRoutes(deps));
+    app.route("/clans", buildClanRoutes(deps));
+    app.route("/orcs", buildOrcRoutes(deps));
   }
 
   app.doc("/openapi.json", {
