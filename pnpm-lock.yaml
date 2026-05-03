@@ -170,6 +170,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@orcs-to/adapter-github':
+        specifier: workspace:*
+        version: link:../../packages/adapters/github
       '@orcs-to/core':
         specifier: workspace:*
         version: link:../../packages/core

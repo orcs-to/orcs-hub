@@ -1,3 +1,4 @@
+import type { GitHubAdapter } from "@orcs-to/adapter-github";
 import {
   type AgentAdapter,
   NoopAgentAdapter,
@@ -8,6 +9,11 @@ import {
   sandboxId,
 } from "@orcs-to/core";
 import type { OrcsDb } from "@orcs-to/db";
+import {
+  type CloseGithubLoopInput,
+  type CloseGithubLoopOutput,
+  closeGithubLoop,
+} from "./close-github-loop.js";
 import { persistRunStatus } from "./persist-run-status.js";
 import type {
   AllocateSandboxInput,
@@ -31,6 +37,12 @@ export type ActivityDeps = {
   readonly db: OrcsDb;
   readonly sandbox: SandboxProvider;
   readonly agent: AgentAdapter;
+  /**
+   * Optional — when absent, `closeGithubLoop` skips with reason
+   * `no-adapter` so workers booted without GitHub credentials remain
+   * functional for non-GitHub-originated missions.
+   */
+  readonly github?: GitHubAdapter;
 };
 
 /**
@@ -44,6 +56,7 @@ export type Activities = {
   recordCheckpoint(input: RecordCheckpointInput): Promise<RecordCheckpointOutput>;
   produceReceipt(input: ProduceReceiptInput): Promise<ProduceReceiptOutput>;
   persistRunStatus(input: PersistRunStatusInput): Promise<void>;
+  closeGithubLoop(input: CloseGithubLoopInput): Promise<CloseGithubLoopOutput>;
 };
 
 /**
@@ -100,6 +113,13 @@ export const createActivities = (deps: ActivityDeps): Activities => {
 
     persistRunStatus: async (input) => {
       await persistRunStatus(deps.db, input);
+    },
+
+    closeGithubLoop: async (input) => {
+      return closeGithubLoop(
+        { db: deps.db, ...(deps.github ? { github: deps.github } : {}) },
+        input,
+      );
     },
   };
 };

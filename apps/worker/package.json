@@ -24,6 +24,7 @@
     "dev": "tsx watch src/index.ts"
   },
   "dependencies": {
+    "@orcs-to/adapter-github": "workspace:*",
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
     "@temporalio/activity": "1.11.7",
