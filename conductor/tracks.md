@@ -12,6 +12,10 @@
 | closed | [github-adapter_20260502](./tracks/github-adapter_20260502/index.md) | GitHub adapter + webhook route | 2026-05-02 | 2026-05-02 |
 | closed | [api-mission-routes_20260502](./tracks/api-mission-routes_20260502/index.md) | apps/api mission CRUD + checkpoint approval | 2026-05-02 | 2026-05-02 |
 | closed | [web-control-plane_20260502](./tracks/web-control-plane_20260502/index.md) | apps/web mission/clans/receipts views | 2026-05-02 | 2026-05-02 |
+| closed | [storage-minio_20260502](./tracks/storage-minio_20260502/index.md) | MinIO/S3 StorageProvider | 2026-05-02 | 2026-05-02 |
+| closed | [telemetry-otel_20260502](./tracks/telemetry-otel_20260502/index.md) | OpenTelemetry TelemetryProvider | 2026-05-02 | 2026-05-02 |
+| closed | [cli-summon_20260502](./tracks/cli-summon_20260502/index.md) | orcs summon — full local stack via Docker Compose | 2026-05-02 | 2026-05-02 |
+| closed | [api-real-fetch-client_20260502](./tracks/api-real-fetch-client_20260502/index.md) | Web→API FetchApiClient + CORS | 2026-05-02 | 2026-05-02 |
 
 <!-- Tracks registered by /conductor:new-track -->
 

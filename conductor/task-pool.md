@@ -4,22 +4,24 @@ Live state of orcs orchestration. Updated as teams advance.
 
 ## Active
 
-_(none — wave 2 fully closed)_
+_(none — wave 3 fully closed; v0 surface architecturally complete)_
 
 ## Queued
 
-_(empty — next wave to be selected)_
+_(empty — propose next direction)_
 
 Recommended candidates for the next parallel batch:
-- **storage-minio** — real `StorageProvider` against MinIO (OSS) / S3 (Cloud)
-- **telemetry-otel** — real `TelemetryProvider` exporting to OTel collector
+- **claude-code-bootstrap** — wire `ClaudeCodeAgentAdapter` into `apps/worker` activity layer (currently still `NoopAgentAdapter`)
+- **otel-bootstrap** — swap `apps/worker/src/index.ts` and `apps/api` to wire `OtelTelemetryProvider` when `OTEL_EXPORTER_OTLP_ENDPOINT` is set
+- **storage-bootstrap** — same swap for `MinioStorageProvider` based on env
+- **listing-routes** — `apps/api` GET routes for clans/orcs/receipts/approvals/run-events that the web fixtures fall back to
+- **github-pr-from-receipt** — wire receipt-time PR creation back to GitHub (helpers exist; needs workflow activity)
+- **bake-and-publish-images** — CI workflow to build + push `ghcr.io/orcs-to/{web,api,worker}:0.1.0` so `summon` registry-pull path works
 - **policy-engine** — real `packages/policy` with rule DSL replacing the coarse role check
-- **agent-adapter-codex** — second `AgentAdapter` wrapping OpenAI Codex
-- **api-real-fetch-client** — wire `apps/web` to live `apps/api` (the Mock client gets a Fetch sibling)
-- **cli-summon** — implement `npx @orcs-to/orcs summon --yes` to stand up the full local stack via docker-compose
-- **billing-stripe** — real `BillingProvider` for Cloud (not OSS)
+- **agent-adapter-codex** — second `AgentAdapter` wrapping OpenAI Codex (proves the abstraction across vendors)
+- **billing-stripe** — real `BillingProvider` for Cloud (only Storage and Billing remain on no-ops)
 
-Closest to v0.1 cloud-ready: storage-minio + telemetry-otel + cli-summon.
+The bootstrap tracks (claude-code, otel, storage) are the lightest and finalize the v0 surface end-to-end.
 
 ## Completed
 
@@ -35,8 +37,12 @@ Closest to v0.1 cloud-ready: storage-minio + telemetry-otel + cli-summon.
 | 2 | github-adapter_20260502 | GitHub adapter + webhook route | 2026-05-02 | 11 |
 | 2 | api-mission-routes_20260502 | apps/api mission CRUD + checkpoint approval | 2026-05-02 | 18 (+9 gated) |
 | 2 | web-control-plane_20260502 | apps/web 5-view control plane UI | 2026-05-02 | 5 |
+| 3 | storage-minio_20260502 | MinIO/S3 StorageProvider | 2026-05-02 | 1 (+9 gated) |
+| 3 | telemetry-otel_20260502 | OpenTelemetry TelemetryProvider | 2026-05-02 | 17 (+2 gated) |
+| 3 | cli-summon_20260502 | orcs summon — full local stack | 2026-05-02 | 28 |
+| 3 | api-real-fetch-client_20260502 | Web→API FetchApiClient + CORS | 2026-05-02 | 12 |
 
-## Architecture Snapshot (post Wave 2)
+## Architecture Snapshot (post Wave 3)
 
 | Provider | Status | Real impl |
 |---|---|---|
@@ -45,9 +51,11 @@ Closest to v0.1 cloud-ready: storage-minio + telemetry-otel + cli-summon.
 | AgentAdapter | ✅ shipped | `ClaudeCodeAgentAdapter` in `packages/adapters/claude-code` |
 | ToolProvider | ✅ shipped | `McpToolProvider` in `packages/adapters/mcp` |
 | AuthProvider | ✅ shipped | `BetterAuthProvider` in `packages/auth` |
-| BillingProvider | (cloud only) | `NoopBillingProvider` |
-| StorageProvider | ⏸ next wave | `MemoryStorageProvider` placeholder |
-| TelemetryProvider | ⏸ next wave | `StdoutTelemetryProvider` |
+| StorageProvider | ✅ shipped | `MinioStorageProvider` in `packages/adapters/storage-minio` |
+| TelemetryProvider | ✅ shipped | `OtelTelemetryProvider` in `packages/adapters/telemetry-otel` |
+| BillingProvider | (cloud only — deferred) | `NoopBillingProvider` |
+
+**7 of 8 sacred provider implementations shipped.** Only Billing remains a no-op (cloud-only concern, not blocking OSS v0).
 
 ## v0.1 Killer Demo Status
 
@@ -56,28 +64,43 @@ Closest to v0.1 cloud-ready: storage-minio + telemetry-otel + cli-summon.
 - ✅ GitHub issue → Mission row (`@orcs-to/adapter-github` + `apps/api/src/routes/webhooks-github.ts`)
 - ✅ Mission dispatch (`POST /missions/:id/start` → `TemporalRunEngine`)
 - ✅ Workflow allocates sandbox (`DockerSandboxProvider`)
-- ✅ Workflow runs Claude as the worker (`ClaudeCodeAgentAdapter`)
 - ✅ Tools available via MCP (`McpToolProvider`)
 - ✅ Checkpoint at risky steps; signal-driven resume (proven in wave-1 e2e smoke)
 - ✅ Approval routes (`POST /checkpoints/:id/approve|reject`)
 - ✅ Receipt persisted and queryable (`GET /missions/:id/receipt`)
-- ✅ Web UI for operators (5 views, mock-API mode for v0)
-- ⏸ Real PR creation back to GitHub (helpers exist; needs receipt-time wiring)
-- ⏸ Storage of artifacts (still in-memory; MinIO track queued)
-- ⏸ Telemetry to OTel (still stdout; OTel track queued)
-- ⏸ Web → live API (Mock client only; FetchApiClient stub waiting)
+- ✅ Web UI for operators (5 views, mock-API + live Fetch client)
+- ✅ Real artifact storage (`MinioStorageProvider`)
+- ✅ Real OTel traces/metrics (`OtelTelemetryProvider`)
+- ✅ One-command local stack (`npx @orcs-to/orcs summon --yes`)
+- ⏸ `ClaudeCodeAgentAdapter` wired into `apps/worker` activity layer (still `NoopAgentAdapter` default)
+- ⏸ `MinioStorageProvider`/`OtelTelemetryProvider` wired in worker bootstrap (env-driven swap)
+- ⏸ Receipt-time PR creation back to GitHub (helpers exist; needs activity wiring)
+- ⏸ Listing routes for clans/orcs/receipts/approvals/run-events (UI currently falls back to fixtures)
+- ⏸ Published Docker images (`ghcr.io/orcs-to/{web,api,worker}:0.1.0` registry tags don't exist yet)
 
-## Wave 2 Receipt
+## Wave 3 Receipt
 
-- 5 parallel teams (claude, github, api, web v1, web v2 retry)
-- Cold-cache `pnpm verify`: **40/40 tasks green** (Docker-dependent suites skipped — Docker Desktop down on this machine)
-- 230+ tests across the integrated tree
-- 5 of 8 sacred providers now have real implementations
-- API surface: 12+ routes, OpenAPI at `/openapi.json`, Scalar docs at `/docs`
-- Web surface: 5 views with mock data, ready for live API wiring
+- 4 parallel teams (storage, otel, cli, fetch); 1 retry needed (cli's branch ref was cleaned up by the worktree runtime, but commits persisted via shared `.git` object store and reached `main` transitively through team-fetch's merge ancestry)
+- Cold-cache `pnpm verify`: **44/44 tasks green** in 26s (Docker-dependent integration suites skipped — Docker Desktop down on this machine)
+- ~290+ tests across the integrated tree
+- 7 of 8 sacred providers shipped
+- One-command local stack via `npx @orcs-to/orcs summon --yes`
+- Web ↔ API wired with msw-tested FetchApiClient + CORS
 
 ### Issues encountered & resolved
-- 3 of 4 wave-2 agents crashed before per-task commits; coordinator salvaged WIP from worktrees and merged.
-- `apps/api/src/app.ts` + `package.json` had two-way conflicts; hand-merged so github webhook + mission routes coexist.
-- team-web v1 wrote no source — respawned with tighter prompt; v2 succeeded.
-- Docker Desktop went down mid-integration; surfaced gaps in skip flags. Unified `ORCS_SKIP_API_INTEGRATION` to also honor `ORCS_SKIP_DB_INTEGRATION`. All Docker-dependent suites now skip cleanly via `turbo.json` env passthrough.
+- team-cli's worktree+branch ref vanished mid-merge; commits had already persisted in the shared `.git` object DB and were reachable via team-fetch's merge ancestry. Retry agent confirmed work intact on `main` without needing to re-do anything.
+- Conflicts: `pnpm-lock.yaml` (every team — mechanical regen), `turbo.json` env array (auto-merged cleanly), `README.md` (cli + fetch — auto-merged cleanly via different sections).
+- No code-level conflicts despite 4 teams modifying `apps/*` and `packages/adapters/*` simultaneously.
+
+## Three-Wave Aggregate
+
+| Metric | Value |
+|---|---|
+| Tracks closed | 14 |
+| Parallel teams dispatched | 13 |
+| Retries needed | 2 (web v1 → v2; cli v1 → v2 confirm) |
+| Cold-cache `pnpm verify` | 44/44 tasks, ~26s |
+| Test suites integrated | 290+ tests |
+| Sacred providers shipped | 7 of 8 |
+| Packages in monorepo | 17 |
+| Apps in monorepo | 4 (web, api, worker, cli) |
