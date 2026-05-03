@@ -267,11 +267,155 @@ export const ErrorResponseSchema = z
   })
   .openapi("ErrorResponse");
 
+export const ListApprovalsResponseSchema = z
+  .object({
+    items: z.array(ApprovalResponseSchema),
+  })
+  .openapi("ListApprovalsResponse");
+
+export const OrcRuntimeSchema = z
+  .enum([
+    "claude-code",
+    "claude-agent-sdk",
+    "openai-codex",
+    "openai-agents-sdk",
+    "openhands",
+    "langgraph",
+    "crewai",
+    "mastra",
+    "mcp-server",
+    "shell-script",
+    "human",
+  ])
+  .openapi("OrcRuntime");
+
+export const OrcCostModelSchema = z
+  .object({
+    estimatedCostPerMissionUsd: z.number().nonnegative(),
+    billingUnit: z.enum(["per-token", "per-second", "per-call", "fixed"]),
+  })
+  .openapi("OrcCostModel");
+
+export const OrcMemoryScopeSchema = z
+  .enum(["ephemeral", "mission", "clan", "org"])
+  .openapi("OrcMemoryScope");
+
+export const OrcResponseSchema = z
+  .object({
+    id: z.string(),
+    orgId: z.string(),
+    name: z.string(),
+    role: z.string(),
+    runtime: OrcRuntimeSchema,
+    clanId: z.string().nullable(),
+    capabilities: z.array(z.string()),
+    toolIds: z.array(z.string()),
+    skillIds: z.array(z.string()),
+    permissions: z.array(z.string()),
+    memoryScope: OrcMemoryScopeSchema,
+    costModel: OrcCostModelSchema,
+    createdAt: isoDate,
+    updatedAt: isoDate,
+  })
+  .openapi("Orc");
+
+export const ListOrcsResponseSchema = z
+  .object({
+    items: z.array(OrcResponseSchema),
+  })
+  .openapi("ListOrcsResponse");
+
+export const ChainOfCommandSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("hierarchical"), leader: z.string().min(1) }),
+    z.object({ kind: z.literal("mesh") }),
+    z.object({ kind: z.literal("pipeline"), order: z.array(z.string().min(1)) }),
+  ])
+  .openapi("ChainOfCommand");
+
+export const EscalationPolicySchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("fail-fast") }),
+    z.object({ kind: z.literal("escalate-to-leader") }),
+    z.object({ kind: z.literal("escalate-to-user"), userId: z.string().min(1) }),
+  ])
+  .openapi("EscalationPolicy");
+
+export const ClanResponseSchema = z
+  .object({
+    id: z.string(),
+    orgId: z.string(),
+    name: z.string(),
+    purpose: z.string(),
+    members: z.array(z.string()),
+    chainOfCommand: ChainOfCommandSchema,
+    escalationPolicy: EscalationPolicySchema,
+    createdAt: isoDate,
+    updatedAt: isoDate,
+  })
+  .openapi("Clan");
+
+export const ListClansResponseSchema = z
+  .object({
+    items: z.array(ClanResponseSchema),
+  })
+  .openapi("ListClansResponse");
+
+export const ListReceiptsQuerySchema = z
+  .object({
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+    offset: z.coerce.number().int().min(0).default(0),
+    since: isoDate.optional(),
+  })
+  .openapi("ListReceiptsQuery");
+
+export const ListReceiptsResponseSchema = z
+  .object({
+    items: z.array(ReceiptResponseSchema),
+    total: z.number().int().nonnegative(),
+    limit: z.number().int(),
+    offset: z.number().int(),
+  })
+  .openapi("ListReceiptsResponse");
+
+/**
+ * Wire shape for a single run lifecycle event. Backed by `audit_events`
+ * rows whose `resource` matches `mission_run:<runId>`. The `kind` field
+ * mirrors the `RunEngineEvent` discriminated union; kind-specific
+ * payload fields ride along as optional properties.
+ */
+export const RunEventResponseSchema = z
+  .object({
+    kind: z.enum(["started", "checkpoint", "completed", "failed", "cancelled"]),
+    missionRunId: z.string(),
+    at: isoDate,
+    checkpointId: z.string().optional(),
+    receiptId: z.string().optional(),
+    reason: z.string().optional(),
+    error: z
+      .object({
+        code: z.string(),
+        message: z.string(),
+        stack: z.string().optional(),
+      })
+      .optional(),
+  })
+  .openapi("RunEvent");
+
+export const ListRunEventsResponseSchema = z
+  .object({
+    items: z.array(RunEventResponseSchema),
+  })
+  .openapi("ListRunEventsResponse");
+
 export type CreateMissionRequest = z.infer<typeof CreateMissionRequestSchema>;
 export type MissionResponse = z.infer<typeof MissionResponseSchema>;
 export type MissionRunResponse = z.infer<typeof MissionRunResponseSchema>;
 export type CheckpointResponse = z.infer<typeof CheckpointResponseSchema>;
 export type ApprovalResponse = z.infer<typeof ApprovalResponseSchema>;
 export type ReceiptResponse = z.infer<typeof ReceiptResponseSchema>;
+export type OrcResponse = z.infer<typeof OrcResponseSchema>;
+export type ClanResponse = z.infer<typeof ClanResponseSchema>;
+export type RunEventResponse = z.infer<typeof RunEventResponseSchema>;
 
 export { z };

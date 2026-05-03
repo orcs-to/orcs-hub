@@ -1,9 +1,12 @@
 import type {
   ApprovalResponse,
   CheckpointResponse,
+  ClanResponse,
   MissionResponse,
   MissionRunResponse,
+  OrcResponse,
   ReceiptResponse,
+  RunEventResponse,
 } from "./schemas.js";
 
 /**
@@ -189,3 +192,142 @@ export const rowToReceipt = (row: ReceiptRowLike): ReceiptResponse => ({
   authoredBy: row.authoredBy,
   createdAt: row.createdAt.toISOString(),
 });
+
+export type ClanRowLike = {
+  id: string;
+  orgId: string;
+  name: string;
+  purpose: string;
+  members: readonly string[];
+  chainOfCommand: unknown;
+  escalationPolicy: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export const rowToClan = (row: ClanRowLike): ClanResponse => ({
+  id: row.id,
+  orgId: row.orgId,
+  name: row.name,
+  purpose: row.purpose,
+  members: [...row.members],
+  chainOfCommand: row.chainOfCommand as ClanResponse["chainOfCommand"],
+  escalationPolicy: row.escalationPolicy as ClanResponse["escalationPolicy"],
+  createdAt: row.createdAt.toISOString(),
+  updatedAt: row.updatedAt.toISOString(),
+});
+
+export type OrcRowLike = {
+  id: string;
+  orgId: string;
+  name: string;
+  role: string;
+  runtime: string;
+  clanId: string | null;
+  capabilities: readonly string[];
+  toolIds: readonly string[];
+  skillIds: readonly string[];
+  permissions: readonly string[];
+  memoryScope: string;
+  costModel: { estimatedCostPerMissionUsd: number; billingUnit: string };
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export const rowToOrc = (row: OrcRowLike): OrcResponse => ({
+  id: row.id,
+  orgId: row.orgId,
+  name: row.name,
+  role: row.role,
+  runtime: row.runtime as OrcResponse["runtime"],
+  clanId: row.clanId,
+  capabilities: [...row.capabilities],
+  toolIds: [...row.toolIds],
+  skillIds: [...row.skillIds],
+  permissions: [...row.permissions],
+  memoryScope: row.memoryScope as OrcResponse["memoryScope"],
+  costModel: {
+    estimatedCostPerMissionUsd: row.costModel.estimatedCostPerMissionUsd,
+    billingUnit: row.costModel.billingUnit as OrcResponse["costModel"]["billingUnit"],
+  },
+  createdAt: row.createdAt.toISOString(),
+  updatedAt: row.updatedAt.toISOString(),
+});
+
+/**
+ * `audit_events` row shape relevant to mission run events. The `action`
+ * string maps to `RunEngineEvent.kind` via the convention
+ * `mission_run.<kind>`. Kind-specific fields ride the `payload` JSONB.
+ */
+export type RunEventRowLike = {
+  id: string;
+  action: string;
+  payload: Record<string, unknown>;
+  resource: string;
+  at: Date;
+};
+
+const KNOWN_EVENT_KINDS = new Set(["started", "checkpoint", "completed", "failed", "cancelled"]);
+
+const inferEventKind = (action: string): RunEventResponse["kind"] | null => {
+  // Convention: actions are stable strings like "mission_run.started",
+  // "mission_run.checkpoint", etc. We accept either the dotted form or
+  // the bare kind so callers writing audit rows have flexibility.
+  const tail = action.includes(".") ? action.split(".").slice(-1)[0] : action;
+  if (tail && KNOWN_EVENT_KINDS.has(tail)) {
+    return tail as RunEventResponse["kind"];
+  }
+  return null;
+};
+
+const extractMissionRunId = (resource: string, payload: Record<string, unknown>): string => {
+  if (resource.startsWith("mission_run:")) {
+    return resource.slice("mission_run:".length);
+  }
+  const candidate = payload["missionRunId"];
+  return typeof candidate === "string" ? candidate : "";
+};
+
+/**
+ * Convert an `audit_events` row into the wire `RunEvent` shape. Returns
+ * `null` if the row's action does not look like a run lifecycle event;
+ * the route filters those out so unrelated audit rows do not bleed
+ * through.
+ */
+export const rowToRunEvent = (row: RunEventRowLike): RunEventResponse | null => {
+  const kind = inferEventKind(row.action);
+  if (!kind) return null;
+  const missionRunId = extractMissionRunId(row.resource, row.payload);
+  const base: RunEventResponse = {
+    kind,
+    missionRunId,
+    at: row.at.toISOString(),
+  };
+  const checkpointId = row.payload["checkpointId"];
+  if (typeof checkpointId === "string") {
+    return { ...base, checkpointId };
+  }
+  const receiptId = row.payload["receiptId"];
+  if (typeof receiptId === "string") {
+    return { ...base, receiptId };
+  }
+  const reason = row.payload["reason"];
+  if (typeof reason === "string") {
+    return { ...base, reason };
+  }
+  const errorPayload = row.payload["error"];
+  if (errorPayload && typeof errorPayload === "object") {
+    const e = errorPayload as { code?: unknown; message?: unknown; stack?: unknown };
+    if (typeof e.code === "string" && typeof e.message === "string") {
+      return {
+        ...base,
+        error: {
+          code: e.code,
+          message: e.message,
+          ...(typeof e.stack === "string" ? { stack: e.stack } : {}),
+        },
+      };
+    }
+  }
+  return base;
+};

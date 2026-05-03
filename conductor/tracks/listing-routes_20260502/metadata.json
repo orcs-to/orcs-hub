@@ -1,0 +1,27 @@
+{
+  "id": "listing-routes_20260502",
+  "title": "Listing routes (clans, orcs, receipts, approvals, events)",
+  "type": "feature",
+  "status": "verifying",
+  "created": "2026-05-03T00:00:00Z",
+  "updated": "2026-05-03T00:00:00Z",
+  "current_phase": 7,
+  "current_task": "verify",
+  "phases": {
+    "total": 7,
+    "completed": 7
+  },
+  "tasks": {
+    "total": 7,
+    "completed": 7
+  },
+  "commits": [
+    "chore(conductor): scaffold listing-routes track",
+    "feat(api): add zod schemas + row mappers for clans, orcs, run events",
+    "feat(api): add GET /clans and /orcs list+get routes",
+    "feat(api): add GET /receipts org-wide list with pagination + since filter",
+    "feat(api): add GET /missions/:id/approvals and runs/:runId/events",
+    "test(api): cover new listing routes (auth, openapi, integration)",
+    "feat(web): wire FetchApiClient to new listing routes"
+  ]
+}

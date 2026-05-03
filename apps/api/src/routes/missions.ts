@@ -2,15 +2,19 @@ import { OpenAPIHono, createRoute } from "@hono/zod-openapi";
 import type { ApprovalPolicy, Assignee, RiskLevel } from "@orcs-to/core";
 import { isErr, missionId as toMissionId, missionRunId as toMissionRunId } from "@orcs-to/core";
 import { withTenant } from "@orcs-to/db";
-import { checkpoints, missionRuns, missions } from "@orcs-to/db/schema";
-import { and, count, desc, eq } from "drizzle-orm";
+import { approvals, auditEvents, checkpoints, missionRuns, missions } from "@orcs-to/db/schema";
+import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import type { ApiDeps } from "../deps.js";
 import {
+  type ApprovalRowLike,
   type MissionRowLike,
   type MissionRunRowLike,
+  type RunEventRowLike,
+  rowToApproval,
   rowToCheckpoint,
   rowToMission,
   rowToMissionRun,
+  rowToRunEvent,
 } from "../loaders.js";
 import { type ApiVariables, requireSession } from "../middleware/require-session.js";
 import {
@@ -18,10 +22,12 @@ import {
   CancelMissionResponseSchema,
   CreateMissionRequestSchema,
   ErrorResponseSchema,
+  ListApprovalsResponseSchema,
   ListCheckpointsResponseSchema,
   ListMissionRunsResponseSchema,
   ListMissionsQuerySchema,
   ListMissionsResponseSchema,
+  ListRunEventsResponseSchema,
   MissionResponseSchema,
   MissionRunResponseSchema,
   MissionStatusSchema,
@@ -478,6 +484,122 @@ export const buildMissionRoutes = (deps: ApiDeps): OpenAPIHono<{ Variables: ApiV
 
     if (result === null) return c.json(errorBody("not-found", "mission"), 404);
     return c.json({ items: result.map((r) => rowToCheckpoint(r)) }, 200);
+  });
+
+  const listApprovalsDef = createRoute({
+    method: "get",
+    path: "/{id}/approvals",
+    tags: ["missions", "approvals"],
+    summary: "List approvals across all checkpoints of all runs of a mission.",
+    request: { params: idParam },
+    responses: {
+      200: {
+        description: "Approvals for this mission's checkpoints.",
+        content: { "application/json": { schema: ListApprovalsResponseSchema } },
+      },
+      404: {
+        description: "Mission not found.",
+        content: { "application/json": { schema: ErrorResponseSchema } },
+      },
+    },
+  });
+
+  app.openapi(listApprovalsDef, async (c) => {
+    const session = c.get("session");
+    const { id } = c.req.valid("param");
+
+    const result = await withTenant(deps.db, session.orgId, async (tx) => {
+      const m = (
+        await tx
+          .select({ id: missions.id })
+          .from(missions)
+          .where(and(eq(missions.id, id), eq(missions.orgId, session.orgId)))
+          .limit(1)
+      )[0];
+      if (!m) return null;
+      const runRows = await tx
+        .select({ id: missionRuns.id })
+        .from(missionRuns)
+        .where(and(eq(missionRuns.missionId, id), eq(missionRuns.orgId, session.orgId)));
+      if (runRows.length === 0) return [];
+      const runIds = runRows.map((r) => r.id);
+      const checkpointRows = await tx
+        .select({ id: checkpoints.id })
+        .from(checkpoints)
+        .where(
+          and(eq(checkpoints.orgId, session.orgId), inArray(checkpoints.missionRunId, runIds)),
+        );
+      if (checkpointRows.length === 0) return [];
+      const checkpointIds = checkpointRows.map((cp) => cp.id);
+      const approvalRows = await tx
+        .select()
+        .from(approvals)
+        .where(
+          and(eq(approvals.orgId, session.orgId), inArray(approvals.checkpointId, checkpointIds)),
+        )
+        .orderBy(desc(approvals.createdAt));
+      return approvalRows;
+    });
+
+    if (result === null) return c.json(errorBody("not-found", "mission"), 404);
+    return c.json({ items: result.map((r) => rowToApproval(r as ApprovalRowLike)) }, 200);
+  });
+
+  const listRunEventsDef = createRoute({
+    method: "get",
+    path: "/{id}/runs/{runId}/events",
+    tags: ["missions", "events"],
+    summary: "List lifecycle events for a single mission run.",
+    request: { params: runParams },
+    responses: {
+      200: {
+        description: "Run events (oldest first).",
+        content: { "application/json": { schema: ListRunEventsResponseSchema } },
+      },
+      404: {
+        description: "Mission run not found.",
+        content: { "application/json": { schema: ErrorResponseSchema } },
+      },
+    },
+  });
+
+  app.openapi(listRunEventsDef, async (c) => {
+    const session = c.get("session");
+    const { id, runId } = c.req.valid("param");
+
+    const result = await withTenant(deps.db, session.orgId, async (tx) => {
+      const run = (
+        await tx
+          .select({ id: missionRuns.id })
+          .from(missionRuns)
+          .where(
+            and(
+              eq(missionRuns.id, runId),
+              eq(missionRuns.missionId, id),
+              eq(missionRuns.orgId, session.orgId),
+            ),
+          )
+          .limit(1)
+      )[0];
+      if (!run) return null;
+      const rows = await tx
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.orgId, session.orgId),
+            eq(auditEvents.resource, `mission_run:${runId}`),
+          ),
+        )
+        .orderBy(asc(auditEvents.at));
+      return rows;
+    });
+
+    if (result === null) return c.json(errorBody("not-found", "mission-run"), 404);
+    const items = result
+      .map((r) => rowToRunEvent(r as RunEventRowLike))
+      .filter((e): e is NonNullable<typeof e> => e !== null);
+    return c.json({ items }, 200);
   });
 
   // Reference unused MissionStatusSchema so OpenAPI registers it as a
