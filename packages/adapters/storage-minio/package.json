@@ -24,11 +24,11 @@
     "@aws-sdk/s3-request-presigner": "3.700.0",
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
-    "drizzle-orm": "0.38.3"
+    "drizzle-orm": "0.45.2"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "10.16.0",
-    "drizzle-orm": "0.38.3",
+    "drizzle-orm": "0.45.2",
     "testcontainers": "10.16.0"
   },
   "engines": {
