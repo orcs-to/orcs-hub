@@ -16,5 +16,13 @@
   },
   "dependencies": { "@orcs-to/core": "workspace:*" },
   "engines": { "node": ">=22.0.0" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/policy"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": ["orcs", "policy", "approvals", "permissions", "budgets", "governance", "agents"],
   "publishConfig": { "access": "public" }
 }

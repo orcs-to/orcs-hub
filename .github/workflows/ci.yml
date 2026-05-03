@@ -10,6 +10,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Standard skip flags so PR runs do not need Docker / Temporal / Postgres on the runner.
+  # These are the names listed in turbo.json's `tasks.test.env` allowlist
+  # so turbo forwards them to vitest. The integration job below clears them.
+  ORCS_SKIP_E2E: "1"
+  ORCS_SKIP_TEMPORAL_INTEGRATION: "1"
+  ORCS_SKIP_DOCKER_INTEGRATION: "1"
+  ORCS_SKIP_STORAGE_INTEGRATION: "1"
+  ORCS_SKIP_DB_INTEGRATION: "1"
+  ORCS_SKIP_API_INTEGRATION: "1"
+  ORCS_SKIP_AUTH_INTEGRATION: "1"
+  ORCS_SKIP_MCP_INTEGRATION: "1"
+  ORCS_SKIP_GITHUB_INTEGRATION: "1"
+
 jobs:
   verify:
     name: Verify (Node ${{ matrix.node }})
@@ -33,11 +47,88 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build
+        run: pnpm build
+
       - name: Lint
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Test
+      - name: Test (unit only — *_INTEGRATION + E2E skipped)
         run: pnpm test
+
+  integration:
+    name: Integration (main only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: orcs
+          POSTGRES_PASSWORD: orcs
+          POSTGRES_DB: orcs
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orcs"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Clear the skip flags inherited from the workflow-level env so
+      # integration tests actually run.
+      ORCS_SKIP_E2E: ""
+      ORCS_SKIP_TEMPORAL_INTEGRATION: ""
+      ORCS_SKIP_DOCKER_INTEGRATION: ""
+      ORCS_SKIP_STORAGE_INTEGRATION: ""
+      ORCS_SKIP_DB_INTEGRATION: ""
+      ORCS_SKIP_API_INTEGRATION: ""
+      ORCS_SKIP_AUTH_INTEGRATION: ""
+      ORCS_SKIP_MCP_INTEGRATION: ""
+      ORCS_SKIP_GITHUB_INTEGRATION: ""
+      DATABASE_URL: postgres://orcs:orcs@localhost:5432/orcs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Bring up Temporal compose stack
+        run: docker compose -f docker-compose.temporal.yml up -d --wait
+
+      - name: Wait for Temporal
+        run: |
+          for i in {1..30}; do
+            if curl -sSf http://localhost:7233/ >/dev/null 2>&1 || nc -z localhost 7233; then
+              echo "Temporal is up"
+              exit 0
+            fi
+            echo "Waiting for Temporal... ($i)"
+            sleep 2
+          done
+          echo "Temporal did not come up in time"
+          docker compose -f docker-compose.temporal.yml logs
+          exit 1
+
+      - name: Test (full — integration enabled)
+        run: pnpm test
+
+      - name: Tear down Temporal compose stack
+        if: always()
+        run: docker compose -f docker-compose.temporal.yml down -v

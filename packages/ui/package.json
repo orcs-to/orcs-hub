@@ -13,5 +13,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
-  "engines": { "node": ">=22.0.0" }
+  "engines": { "node": ">=22.0.0" },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues"
 }

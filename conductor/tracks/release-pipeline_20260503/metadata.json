@@ -1,0 +1,30 @@
+{
+  "id": "release-pipeline_20260503",
+  "title": "Release Pipeline (npm + GHCR)",
+  "type": "infrastructure",
+  "status": "active",
+  "created": "2026-05-03T00:00:00Z",
+  "updated": "2026-05-03T00:00:00Z",
+  "current_phase": 1,
+  "current_task": "in-progress",
+  "phases": {
+    "total": 1,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 8,
+    "completed": 0
+  },
+  "owner": "team-release",
+  "branch": "worktree-agent-a358a879c371f02d4",
+  "deliverables": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/images.yml",
+    "RELEASING.md",
+    ".changeset/release-pipeline.md",
+    "package.json (root: release:dry-run script)",
+    "publishable package.json metadata (13 packages + CLI)"
+  ],
+  "commits": []
+}

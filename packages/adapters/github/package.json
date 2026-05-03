@@ -29,6 +29,23 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/adapters/github"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": [
+    "orcs",
+    "adapter",
+    "github",
+    "octokit",
+    "webhook",
+    "issues",
+    "pull-request",
+    "agents"
+  ],
   "publishConfig": {
     "access": "public"
   }

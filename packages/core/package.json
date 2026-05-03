@@ -23,6 +23,25 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orcs-to/orcs-hub.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/orcs-to/orcs-hub#readme",
+  "bugs": "https://github.com/orcs-to/orcs-hub/issues",
+  "keywords": [
+    "orcs",
+    "agent",
+    "agents",
+    "orchestration",
+    "delegation",
+    "mission",
+    "receipt",
+    "ai",
+    "primitives",
+    "core"
+  ],
   "publishConfig": {
     "access": "public"
   }
