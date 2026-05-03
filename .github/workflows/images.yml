@@ -108,7 +108,7 @@ jobs:
 
       - name: Attest provenance
         if: ${{ steps.build.outputs.digest != '' }}
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/${{ matrix.app }}
           subject-digest: ${{ steps.build.outputs.digest }}
