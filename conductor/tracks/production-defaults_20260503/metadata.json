@@ -4,16 +4,24 @@
   "type": "feature",
   "status": "active",
   "created": "2026-05-03T00:00:00Z",
-  "updated": "2026-05-03T00:00:00Z",
-  "current_phase": 1,
-  "current_task": "1.1",
+  "updated": "2026-05-03T05:00:00Z",
+  "current_phase": 5,
+  "current_task": "complete",
   "phases": {
     "total": 5,
-    "completed": 0
+    "completed": 5
   },
   "tasks": {
     "total": 19,
-    "completed": 0
+    "completed": 19
   },
-  "commits": []
+  "commits": [
+    "37eccfc: docs(conductor): scaffold production-defaults track (production-defaults_20260503)",
+    "a31204a: feat(web): flip api default to live + session handling WIP (production-defaults_20260503)",
+    "ab905fd: feat(web): default to live FetchApiClient and read session cookie (production-defaults_20260503)",
+    "1595fd3: feat(web): add sign-in page, sign-out button, and auth middleware (production-defaults_20260503)",
+    "ef1cee1: feat(api): default to BetterAuthProvider and mount /api/auth handler (production-defaults_20260503)",
+    "44478ca: fix(api): biome formatting on auth fallback warn message (production-defaults_20260503)",
+    "9086e09: test(web): cover sign-in form submission and middleware redirects (production-defaults_20260503)"
+  ]
 }
