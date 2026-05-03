@@ -34,6 +34,8 @@ npx @orcs-to/orcs down           # stop the stack (volumes preserved)
 npx @orcs-to/orcs down --volumes # stop + wipe data
 ```
 
+With `OPENROUTER_API_KEY` (or `ANTHROPIC_API_KEY`) exported, `orcs summon` also dispatches a tiny first mission so you immediately see the end-to-end loop. Force it with `--demo-mission` or skip it with `--no-demo-mission`.
+
 ### Working on orcs itself
 
 ```bash
