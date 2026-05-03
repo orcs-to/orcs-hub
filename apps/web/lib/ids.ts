@@ -19,6 +19,8 @@ import type {
   OrgId,
   ReceiptId,
   SandboxId,
+  SkillId,
+  ToolId,
   UserId,
 } from "@orcs-to/core";
 
@@ -33,3 +35,5 @@ export const checkpointId = (v: string) => v as CheckpointId;
 export const approvalId = (v: string) => v as ApprovalId;
 export const receiptId = (v: string) => v as ReceiptId;
 export const artifactId = (v: string) => v as ArtifactId;
+export const skillId = (v: string) => v as SkillId;
+export const toolId = (v: string) => v as ToolId;

@@ -24,11 +24,15 @@ import {
   approvalId,
   artifactId,
   checkpointId,
+  clanId,
   missionId,
   missionRunId,
+  orcId,
   orgId,
   receiptId,
   sandboxId,
+  skillId,
+  toolId,
   userId,
 } from "./ids";
 import { getSessionToken } from "./session";
@@ -263,6 +267,54 @@ type WireReceipt = {
   readonly createdAt: string;
 };
 
+type WireApproval = {
+  readonly id: string;
+  readonly checkpointId: string;
+  readonly approverId: string;
+  readonly outcome: Approval["outcome"];
+  readonly note: string | null;
+  readonly createdAt: string;
+};
+
+type WireClan = {
+  readonly id: string;
+  readonly orgId: string;
+  readonly name: string;
+  readonly purpose: string;
+  readonly members: readonly string[];
+  readonly chainOfCommand: Clan["chainOfCommand"];
+  readonly escalationPolicy: Clan["escalationPolicy"];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+
+type WireOrc = {
+  readonly id: string;
+  readonly orgId: string;
+  readonly name: string;
+  readonly role: string;
+  readonly runtime: Orc["runtime"];
+  readonly clanId: string | null;
+  readonly capabilities: readonly string[];
+  readonly toolIds: readonly string[];
+  readonly skillIds: readonly string[];
+  readonly permissions: readonly string[];
+  readonly memoryScope: Orc["memoryScope"];
+  readonly costModel: Orc["costModel"];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+};
+
+type WireRunEvent = {
+  readonly kind: "started" | "checkpoint" | "completed" | "failed" | "cancelled";
+  readonly missionRunId: string;
+  readonly at: string;
+  readonly checkpointId?: string;
+  readonly receiptId?: string;
+  readonly reason?: string;
+  readonly error?: { code: string; message: string; stack?: string };
+};
+
 const wireToMission = (w: WireMission): Mission => ({
   id: missionId(w.id),
   orgId: orgId(w.orgId),
@@ -338,6 +390,81 @@ const wireToCheckpoint = (w: WireCheckpoint): Checkpoint => ({
   resolvedAt: w.resolvedAt ? new Date(w.resolvedAt) : null,
 });
 
+const wireToApproval = (w: WireApproval): Approval => ({
+  id: approvalId(w.id),
+  checkpointId: checkpointId(w.checkpointId),
+  approverId: userId(w.approverId),
+  outcome: w.outcome,
+  note: w.note,
+  createdAt: new Date(w.createdAt),
+});
+
+const wireToClan = (w: WireClan): Clan => ({
+  id: clanId(w.id),
+  orgId: orgId(w.orgId),
+  name: w.name,
+  purpose: w.purpose,
+  members: w.members.map((m) => orcId(m)),
+  chainOfCommand: w.chainOfCommand,
+  escalationPolicy: w.escalationPolicy,
+  createdAt: new Date(w.createdAt),
+  updatedAt: new Date(w.updatedAt),
+});
+
+const wireToOrc = (w: WireOrc): Orc => ({
+  id: orcId(w.id),
+  orgId: orgId(w.orgId),
+  name: w.name,
+  role: w.role,
+  runtime: w.runtime,
+  clanId: w.clanId === null ? null : clanId(w.clanId),
+  capabilities: w.capabilities,
+  toolIds: w.toolIds.map((id) => toolId(id)),
+  skillIds: w.skillIds.map((id) => skillId(id)),
+  permissions: w.permissions,
+  memoryScope: w.memoryScope,
+  costModel: w.costModel,
+  createdAt: new Date(w.createdAt),
+  updatedAt: new Date(w.updatedAt),
+});
+
+const wireToRunEvent = (w: WireRunEvent): RunEngineEvent => {
+  const at = new Date(w.at);
+  const runId = missionRunId(w.missionRunId);
+  switch (w.kind) {
+    case "started":
+      return { kind: "started", missionRunId: runId, at };
+    case "checkpoint":
+      return {
+        kind: "checkpoint",
+        missionRunId: runId,
+        checkpointId: checkpointId(w.checkpointId ?? ""),
+        at,
+      };
+    case "completed":
+      return {
+        kind: "completed",
+        missionRunId: runId,
+        receiptId: receiptId(w.receiptId ?? ""),
+        at,
+      };
+    case "failed":
+      return {
+        kind: "failed",
+        missionRunId: runId,
+        error: w.error ?? { code: "unknown", message: "unknown" },
+        at,
+      };
+    case "cancelled":
+      return {
+        kind: "cancelled",
+        missionRunId: runId,
+        reason: w.reason ?? "cancelled",
+        at,
+      };
+  }
+};
+
 const wireToReceipt = (w: WireReceipt): Receipt => ({
   id: receiptId(w.id),
   orgId: orgId(w.orgId),
@@ -373,9 +500,9 @@ const DEFAULT_BUDGET: Mission["budget"] = {
  *
  * v0 caveats:
  *   - No retry / backoff. Network errors propagate to the caller.
- *   - `listClans`, `listOrcs`, `listReceipts`, `listApprovals`,
- *     `listRunEvents` fall back to fixtures because the API does not
- *     yet expose those routes (tracked in spec out-of-scope).
+ *   - `listRunEvents` returns the historical lifecycle log for the
+ *     latest run (sourced from `audit_events` server-side). Live
+ *     streaming is a future track.
  *   - `createMission` synthesizes the required-by-API fields
  *     (`riskLevel`, `budget`, `definitionOfDone`, `approvalPolicy`)
  *     from sane defaults so the Command view's single textarea ships
@@ -459,15 +586,27 @@ export class FetchApiClient implements ApiClient {
     return wire.items.map(wireToCheckpoint);
   }
 
-  // No `/missions/:id/approvals` route on the API yet. Fall back to the
-  // deterministic fixture so the mission detail view still renders.
   async listApprovals(id: string): Promise<readonly Approval[]> {
-    return fixtureApprovals[id] ?? [];
+    const wire = await this.request<{ readonly items: readonly WireApproval[] }>(
+      "GET",
+      `/missions/${encodeURIComponent(id)}/approvals`,
+    );
+    return wire.items.map(wireToApproval);
   }
 
-  // Same: live event streaming is a future track. Spec out-of-scope.
-  async listRunEvents(id: string): Promise<readonly RunEngineEvent[]> {
-    return fixtureRunEvents[id] ?? [];
+  // Historical event log: backed by `audit_events` filtered to the
+  // mission's latest run. Live streaming (SSE/websocket) is a future
+  // track. The mission detail view picks the latest run id from
+  // `listMissionRuns` and queries this route.
+  async listRunEvents(missionId: string): Promise<readonly RunEngineEvent[]> {
+    const runs = await this.listMissionRuns(missionId);
+    const latest = runs[0];
+    if (!latest) return [];
+    const wire = await this.request<{ readonly items: readonly WireRunEvent[] }>(
+      "GET",
+      `/missions/${encodeURIComponent(missionId)}/runs/${encodeURIComponent(latest.id)}/events`,
+    );
+    return wire.items.map(wireToRunEvent);
   }
 
   async getReceipt(id: string): Promise<Receipt | null> {
@@ -495,19 +634,24 @@ export class FetchApiClient implements ApiClient {
     );
   }
 
-  // No `/clans`, `/orcs`, `/receipts` (list) routes on the API. Static
-  // fixtures keep the Clans + Receipts views functional. A future track
-  // adds the read endpoints.
   async listClans(): Promise<readonly Clan[]> {
-    return fixtureClans;
+    const wire = await this.request<{ readonly items: readonly WireClan[] }>("GET", "/clans");
+    return wire.items.map(wireToClan);
   }
 
   async listOrcs(): Promise<readonly Orc[]> {
-    return fixtureOrcs;
+    const wire = await this.request<{ readonly items: readonly WireOrc[] }>("GET", "/orcs");
+    return wire.items.map(wireToOrc);
   }
 
   async listReceipts(): Promise<readonly Receipt[]> {
-    return Object.values(fixtureReceipts);
+    const wire = await this.request<{
+      readonly items: readonly WireReceipt[];
+      readonly total: number;
+      readonly limit: number;
+      readonly offset: number;
+    }>("GET", "/receipts");
+    return wire.items.map(wireToReceipt);
   }
 
   private async request<T>(

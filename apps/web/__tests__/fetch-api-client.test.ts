@@ -239,4 +239,202 @@ describe("FetchApiClient", () => {
     await client.listMissions();
     expect(seenAuth).toBeNull();
   });
+
+  it("listClans: GET /clans, parses items into Clan[] with branded ids", async () => {
+    server.use(
+      http.get(`${BASE_URL}/clans`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "clan_eng",
+              orgId: "org_a",
+              name: "Engineering",
+              purpose: "Ship code",
+              members: ["orc_a", "orc_b"],
+              chainOfCommand: { kind: "mesh" },
+              escalationPolicy: { kind: "fail-fast" },
+              createdAt: "2026-05-01T08:00:00.000Z",
+              updatedAt: "2026-05-02T08:00:00.000Z",
+            },
+          ],
+        }),
+      ),
+    );
+
+    const client = buildClient();
+    const clans = await client.listClans();
+    expect(clans).toHaveLength(1);
+    expect(clans[0]?.id).toBe("clan_eng");
+    expect(clans[0]?.members).toEqual(["orc_a", "orc_b"]);
+    expect(clans[0]?.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("listOrcs: GET /orcs, parses items with cost model and runtime", async () => {
+    server.use(
+      http.get(`${BASE_URL}/orcs`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "orc_a",
+              orgId: "org_a",
+              name: "claude-eng",
+              role: "Engineer",
+              runtime: "claude-code",
+              clanId: "clan_eng",
+              capabilities: ["typescript"],
+              toolIds: [],
+              skillIds: [],
+              permissions: ["repo:read"],
+              memoryScope: "mission",
+              costModel: { estimatedCostPerMissionUsd: 0.5, billingUnit: "per-token" },
+              createdAt: "2026-05-01T08:00:00.000Z",
+              updatedAt: "2026-05-02T08:00:00.000Z",
+            },
+          ],
+        }),
+      ),
+    );
+
+    const client = buildClient();
+    const orcs = await client.listOrcs();
+    expect(orcs).toHaveLength(1);
+    expect(orcs[0]?.runtime).toBe("claude-code");
+    expect(orcs[0]?.costModel.billingUnit).toBe("per-token");
+  });
+
+  it("listReceipts: GET /receipts, parses paginated payload into Receipt[]", async () => {
+    server.use(
+      http.get(`${BASE_URL}/receipts`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "rcp_1",
+              orgId: "org_a",
+              missionId: "msn_1",
+              missionRunId: "run_1",
+              plan: ["step"],
+              actions: [],
+              artifactIds: [],
+              approvalIds: [],
+              costs: {
+                modelTokensInput: 0,
+                modelTokensOutput: 0,
+                modelCostUsd: 0,
+                sandboxSeconds: 0,
+                sandboxCostUsd: 0,
+                toolCalls: 0,
+                storageBytes: 0,
+                totalUsd: 0,
+              },
+              risks: [],
+              finalAnswer: "ok",
+              authoredBy: "system",
+              createdAt: "2026-05-01T08:00:00.000Z",
+            },
+          ],
+          total: 1,
+          limit: 50,
+          offset: 0,
+        }),
+      ),
+    );
+
+    const client = buildClient();
+    const receipts = await client.listReceipts();
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]?.id).toBe("rcp_1");
+    expect(receipts[0]?.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("listApprovals: GET /missions/:id/approvals, parses items", async () => {
+    server.use(
+      http.get(`${BASE_URL}/missions/msn_x/approvals`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "apv_1",
+              checkpointId: "ckp_1",
+              approverId: "usr_a",
+              outcome: "approved",
+              note: null,
+              createdAt: "2026-05-01T08:00:00.000Z",
+            },
+          ],
+        }),
+      ),
+    );
+
+    const client = buildClient();
+    const approvals = await client.listApprovals("msn_x");
+    expect(approvals).toHaveLength(1);
+    expect(approvals[0]?.outcome).toBe("approved");
+    expect(approvals[0]?.note).toBeNull();
+  });
+
+  it("listRunEvents: chains GET /missions/:id/runs then runs/:runId/events", async () => {
+    let eventsPath = "";
+    server.use(
+      http.get(`${BASE_URL}/missions/msn_x/runs`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "run_latest",
+              missionId: "msn_x",
+              attempt: 1,
+              status: "running",
+              sandboxId: "sbx_1",
+              checkpointId: null,
+              receiptId: null,
+              error: null,
+              cancelReason: null,
+              startedAt: "2026-05-01T08:00:00.000Z",
+              endedAt: null,
+            },
+          ],
+        }),
+      ),
+      http.get(`${BASE_URL}/missions/msn_x/runs/:runId/events`, ({ request }) => {
+        eventsPath = new URL(request.url).pathname;
+        return HttpResponse.json({
+          items: [
+            {
+              kind: "started",
+              missionRunId: "run_latest",
+              at: "2026-05-01T08:00:00.000Z",
+            },
+            {
+              kind: "checkpoint",
+              missionRunId: "run_latest",
+              at: "2026-05-01T08:05:00.000Z",
+              checkpointId: "ckp_1",
+            },
+          ],
+        });
+      }),
+    );
+
+    const client = buildClient();
+    const events = await client.listRunEvents("msn_x");
+    expect(eventsPath).toBe("/missions/msn_x/runs/run_latest/events");
+    expect(events).toHaveLength(2);
+    expect(events[0]?.kind).toBe("started");
+    expect(events[1]?.kind).toBe("checkpoint");
+    expect(events[0]?.at).toBeInstanceOf(Date);
+  });
+
+  it("listRunEvents: returns [] when there are no runs (does not call /events)", async () => {
+    let calledEvents = false;
+    server.use(
+      http.get(`${BASE_URL}/missions/msn_empty/runs`, () => HttpResponse.json({ items: [] })),
+      http.get(`${BASE_URL}/missions/msn_empty/runs/:runId/events`, () => {
+        calledEvents = true;
+        return HttpResponse.json({ items: [] });
+      }),
+    );
+
+    const client = buildClient();
+    const events = await client.listRunEvents("msn_empty");
+    expect(events).toEqual([]);
+    expect(calledEvents).toBe(false);
+  });
 });
