@@ -1,0 +1,49 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    groups:
+      typescript:
+        patterns: ["typescript", "@types/*"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      biome:
+        patterns: ["@biomejs/*"]
+      drizzle:
+        patterns: ["drizzle-orm", "drizzle-kit"]
+      hono:
+        patterns: ["hono", "@hono/*"]
+      otel:
+        patterns: ["@opentelemetry/*"]
+      aws-sdk:
+        patterns: ["@aws-sdk/*"]
+      temporal:
+        patterns: ["@temporalio/*"]
+    ignore:
+      # Drizzle major bumps can be breaking; review by hand
+      - dependency-name: "drizzle-orm"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "drizzle-kit"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "docker"
+    directory: "/apps/web"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/apps/api"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/apps/worker"
+    schedule:
+      interval: "weekly"

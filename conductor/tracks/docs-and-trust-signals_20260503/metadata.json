@@ -1,0 +1,21 @@
+{
+  "id": "docs-and-trust-signals_20260503",
+  "title": "Docs & Trust Signals for Public Launch",
+  "type": "chore",
+  "status": "active",
+  "created": "2026-05-03T00:00:00Z",
+  "updated": "2026-05-03T00:00:00Z",
+  "owner": "team-docs",
+  "worktree_branch": "worktree-agent-ad3a0f978843d4eed",
+  "current_phase": 1,
+  "current_task": "scaffold",
+  "phases": {
+    "total": 6,
+    "completed": 0
+  },
+  "tasks": {
+    "total": 27,
+    "completed": 0
+  },
+  "commits": []
+}
