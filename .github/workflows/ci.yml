@@ -33,7 +33,7 @@ jobs:
       matrix:
         node: [22]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: pnpm/action-setup@v4
         with:
@@ -92,7 +92,7 @@ jobs:
       ORCS_SKIP_GITHUB_INTEGRATION: ""
       DATABASE_URL: postgres://orcs:orcs@localhost:5432/orcs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: pnpm/action-setup@v4
         with:

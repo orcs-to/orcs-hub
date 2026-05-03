@@ -39,7 +39,7 @@ jobs:
       matrix:
         app: [web, api, worker]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up QEMU (multi-arch emulation)
         if: ${{ inputs.amd64_only != true }}
