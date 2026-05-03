@@ -1,14 +1,15 @@
 import {
   type AgentAdapter,
-  NoopAgentAdapter,
-  NoopSandboxProvider,
   type SandboxProvider,
+  type StorageProvider,
+  type TelemetryProvider,
   checkpointId,
   receiptId,
   sandboxId,
 } from "@orcs-to/core";
 import type { OrcsDb } from "@orcs-to/db";
 import { persistRunStatus } from "./persist-run-status.js";
+import { resolveProvidersFromEnv } from "./providers-from-env.js";
 import type {
   AllocateSandboxInput,
   AllocateSandboxOutput,
@@ -105,12 +106,30 @@ export const createActivities = (deps: ActivityDeps): Activities => {
 };
 
 /**
- * Default in-process collaborators. Used when the worker boots without
- * an explicit dependency wiring (e.g. `pnpm --filter @orcs-to/worker
- * dev` for local exploration). The DB must always be supplied — there
- * is no sensible "no-op DB" stub.
+ * Default in-process collaborators. Resolved from env vars by
+ * `resolveProvidersFromEnv`:
+ *
+ *   `ORCS_AGENT_RUNTIME` = `noop` | `claude-code` | `openrouter`
+ *   `ORCS_STORAGE`       = `memory` | `minio`
+ *   `ORCS_TELEMETRY`     = `stdout` | `otel`
+ *
+ * Defaults preserve the wave-1 noop behavior so a worker booted with no
+ * env vars keeps walking missions through with the same canned shape
+ * the smoke tests assert. Real adapters lazy-import their underlying
+ * SDKs only when their selector wins, so the worker boots even when
+ * the optional adapter packages are absent.
+ *
+ * `db` is required because `MinioStorageProvider` persists artifact
+ * metadata via Drizzle — there is no sensible "no-op DB" stub.
  */
-export const defaultProviders = (): Pick<ActivityDeps, "sandbox" | "agent"> => ({
-  sandbox: new NoopSandboxProvider(),
-  agent: new NoopAgentAdapter(),
-});
+export const defaultProviders = async (
+  db: OrcsDb,
+): Promise<{
+  readonly sandbox: SandboxProvider;
+  readonly agent: AgentAdapter;
+  readonly storage: StorageProvider;
+  readonly telemetry: TelemetryProvider;
+}> => {
+  const resolved = await resolveProvidersFromEnv(process.env, { db });
+  return resolved;
+};
