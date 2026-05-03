@@ -3,7 +3,7 @@
 # Multi-stage: install + build with full workspace, then ship only the
 # Next.js standalone output (apps/web/next.config.mjs sets `output: "standalone"`).
 
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 RUN apk add --no-cache libc6-compat
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 WORKDIR /repo
@@ -13,13 +13,13 @@ COPY apps ./apps
 COPY packages ./packages
 RUN pnpm install --frozen-lockfile
 
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
 WORKDIR /repo
 COPY --from=deps /repo /repo
 RUN pnpm --filter @orcs-to/web... build
 
-FROM node:22-alpine AS runtime
+FROM node:25-alpine AS runtime
 RUN apk add --no-cache wget
 WORKDIR /app
 ENV NODE_ENV=production
