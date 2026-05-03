@@ -24,6 +24,10 @@
     "dev": "tsx watch src/index.ts"
   },
   "dependencies": {
+    "@orcs-to/adapter-claude-code": "workspace:*",
+    "@orcs-to/adapter-openrouter": "workspace:*",
+    "@orcs-to/adapter-storage-minio": "workspace:*",
+    "@orcs-to/adapter-telemetry-otel": "workspace:*",
     "@orcs-to/core": "workspace:*",
     "@orcs-to/db": "workspace:*",
     "@temporalio/activity": "1.11.7",

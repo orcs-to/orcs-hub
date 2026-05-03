@@ -1,0 +1,32 @@
+{
+  "name": "@orcs-to/adapter-openrouter",
+  "version": "0.0.0",
+  "private": false,
+  "description": "OpenRouter-backed AgentAdapter for orcs (OpenAI-compatible streaming chat completions, tool calls, and reasoning models).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@orcs-to/core": "workspace:*",
+    "openai": "5.10.1"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

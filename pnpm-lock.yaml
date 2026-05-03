@@ -170,6 +170,18 @@ importers:
 
   apps/worker:
     dependencies:
+      '@orcs-to/adapter-claude-code':
+        specifier: workspace:*
+        version: link:../../packages/adapters/claude-code
+      '@orcs-to/adapter-openrouter':
+        specifier: workspace:*
+        version: link:../../packages/adapters/openrouter
+      '@orcs-to/adapter-storage-minio':
+        specifier: workspace:*
+        version: link:../../packages/adapters/storage-minio
+      '@orcs-to/adapter-telemetry-otel':
+        specifier: workspace:*
+        version: link:../../packages/adapters/telemetry-otel
       '@orcs-to/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -293,6 +305,15 @@ importers:
       zod:
         specifier: 3.25.76
         version: 3.25.76
+
+  packages/adapters/openrouter:
+    dependencies:
+      '@orcs-to/core':
+        specifier: workspace:*
+        version: link:../../core
+      openai:
+        specifier: 5.10.1
+        version: 5.10.1(ws@8.20.0)(zod@3.25.76)
 
   packages/adapters/storage-minio:
     dependencies:
@@ -4307,6 +4328,18 @@ packages:
   open@10.1.0:
     resolution: {integrity: sha512-mnkeQ1qP5Ue2wd+aivTD3NHd/lZ96Lu0jgf0pwktLPtx6cTZiH7tyeGRRHs0zX0rbrahXPnXlUnbeXyaBBuIaw==}
     engines: {node: '>=18'}
+
+  openai@5.10.1:
+    resolution: {integrity: sha512-fq6xVfv1/gpLbsj8fArEt3b6B9jBxdhAK+VJ+bDvbUvNd+KTLlA3bnDeYZaBsGH9LUhJ1M1yXfp9sEyBLMx6eA==}
+    hasBin: true
+    peerDependencies:
+      ws: ^8.18.0
+      zod: ^3.23.8
+    peerDependenciesMeta:
+      ws:
+        optional: true
+      zod:
+        optional: true
 
   openapi3-ts@4.5.0:
     resolution: {integrity: sha512-jaL+HgTq2Gj5jRcfdutgRGLosCy/hT8sQf6VOy+P+g36cZOjI1iukdPnijC+4CmeRzg/jEllJUboEic2FhxhtQ==}
@@ -9631,6 +9664,11 @@ snapshots:
       define-lazy-prop: 3.0.0
       is-inside-container: 1.0.0
       is-wsl: 3.1.1
+
+  openai@5.10.1(ws@8.20.0)(zod@3.25.76):
+    optionalDependencies:
+      ws: 8.20.0
+      zod: 3.25.76
 
   openapi3-ts@4.5.0:
     dependencies:
