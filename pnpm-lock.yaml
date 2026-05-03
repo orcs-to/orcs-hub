@@ -173,6 +173,9 @@ importers:
       '@orcs-to/adapter-claude-code':
         specifier: workspace:*
         version: link:../../packages/adapters/claude-code
+      '@orcs-to/adapter-github':
+        specifier: workspace:*
+        version: link:../../packages/adapters/github
       '@orcs-to/adapter-openrouter':
         specifier: workspace:*
         version: link:../../packages/adapters/openrouter
