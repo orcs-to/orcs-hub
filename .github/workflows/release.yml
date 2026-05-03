@@ -20,7 +20,7 @@ jobs:
       # pnpm + npm support it cleanly. See RELEASING.md → "Trusted Publishing".
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           # Full history so Changesets can compute changelogs and create tags.
           fetch-depth: 0
