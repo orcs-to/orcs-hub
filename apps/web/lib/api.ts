@@ -702,14 +702,23 @@ export class FetchApiClient implements ApiClient {
 let cachedClient: ApiClient | undefined;
 
 /**
- * Returns the singleton client for the current process. Honors:
- *   NEXT_PUBLIC_USE_MOCK_API=1  → always mock (default).
- *   NEXT_PUBLIC_USE_MOCK_API=0  → fetch (uses NEXT_PUBLIC_API_URL,
- *                                  defaulting to http://localhost:3001).
+ * Returns the singleton client for the current process. Production
+ * default is the live `FetchApiClient`; the mock is opt-in for the demo
+ * tour (run the web app without the api up).
+ *
+ *   NEXT_PUBLIC_USE_MOCK_API=1  → `MockApiClient` (deterministic
+ *                                  fixtures, no network calls).
+ *   anything else (incl. unset) → `FetchApiClient` against
+ *                                  `NEXT_PUBLIC_API_URL`, defaulting to
+ *                                  `http://localhost:3001`.
+ *
+ * The vitest setup pins `NEXT_PUBLIC_USE_MOCK_API=1` so the existing
+ * view tests render against fixtures; the `FetchApiClient` MSW suite
+ * constructs the client directly and never touches this factory.
  */
 export function apiClient(): ApiClient {
   if (cachedClient) return cachedClient;
-  const useMock = process.env["NEXT_PUBLIC_USE_MOCK_API"] !== "0";
+  const useMock = process.env["NEXT_PUBLIC_USE_MOCK_API"] === "1";
   if (useMock) {
     cachedClient = new MockApiClient();
   } else {
