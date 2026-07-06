@@ -43,7 +43,7 @@
     "@orcs-to/auth": "workspace:*",
     "@temporalio/testing": "1.11.7",
     "@testcontainers/postgresql": "10.16.0",
-    "drizzle-orm": "0.38.3",
+    "drizzle-orm": "0.45.2",
     "postgres": "3.4.5",
     "testcontainers": "10.16.0",
     "tsx": "4.19.2",
